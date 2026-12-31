@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "northbound-toolkit"
-version = "1.0.0rc3"
+version = "1.0.0rc4"
 description = "Read-only auditing and safe backup tools for Unreal Engine and Blender projects"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -29,6 +29,7 @@ Issues = "https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolki
 
 [project.scripts]
 nbtk = "nbtk.cli:main"
+nbtk-gui = "nbtk.gui:main"
 
 [tool.setuptools]
 packages = ["nbtk", "northbound_toolkit"]

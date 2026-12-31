@@ -1,2 +1,2 @@
 """NORTHBOUND Developer Toolkit: engine-independent core."""
-__version__ = "1.0.0rc3"
+__version__ = "1.0.0rc4"

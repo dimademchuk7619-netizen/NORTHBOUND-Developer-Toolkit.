@@ -18,6 +18,7 @@ from .export import export_report
 from .health import health
 from .gui_arch import gui_architecture
 from .jsonlog import emit
+from .plugins import load_plugins, run_plugins
 from .restore import restore
 from .textures import analyze_textures
 
@@ -75,6 +76,16 @@ def _extended_compare(args):
     return extended_compare(before, after)
 
 
+def _plugins(args):
+    if args.run:
+        if args.report is None:
+            raise ValueError("--report is required with --run")
+        report = json.loads(args.report.read_text(encoding="utf-8-sig"))
+        return run_plugins(args.directory, report)
+    return {"plugins": [{"name": p["name"], "path": p["path"]}
+                        for p in load_plugins(args.directory)]}
+
+
 def build_parser():
     parser = argparse.ArgumentParser(prog="nbtk", description="NORTHBOUND Developer Toolkit")
     parser.add_argument("--version", action="version", version=f"nbtk {__version__}")
@@ -113,6 +124,11 @@ def build_parser():
     b.add_argument("--workers", type=int, default=0)
     b.set_defaults(func=lambda a: benchmark(a.root, a.repeats, a.workers))
     add("gui-architecture", "future desktop GUI contract", lambda a: gui_architecture())
+    p = commands.add_parser("plugins", help="load explicit-directory plugins")
+    p.add_argument("directory", type=Path)
+    p.add_argument("--run", action="store_true")
+    p.add_argument("--report", type=Path)
+    p.set_defaults(func=_plugins)
     add("analyze", "analyze a level or scene report",
         lambda a: analyze_file(a.report, a._config["max_shadow_lights"],
                                a._config["max_material_slots"]), "report")

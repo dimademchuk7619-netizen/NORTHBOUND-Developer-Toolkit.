@@ -1,9 +1,9 @@
-# 1.0.0rc3 release candidate
+# 1.0.0rc4 release candidate
 
-Advanced Asset Analyzer, optimization profiles, geometry/polygon, texture/VRAM,
-material, lighting and dependency analysis, potential-unused candidates,
-controlled parallel scanning/cache, real local benchmarks, extended diff reports,
-and a future desktop GUI architecture contract. See CHANGELOG.md.
+Desktop GUI, explicit-directory plugin API, demo project, Quick Start,
+API/plugin documentation, Windows EXE build preparation, reproducible benchmark
+fixture, dependency license audit, release checklist and open-source impact
+documentation. See CHANGELOG.md.
 
 Upgrade: install from the repository root with `python -m pip install .`
 (`pip install ./python` no longer works).
