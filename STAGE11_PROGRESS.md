@@ -1,0 +1,84 @@
+# NORTHBOUND Stage 11 Progress
+
+- Started: 2026-12-31T20:00:09Z
+- Git root: `/workspaces/NORTHBOUND-Developer-Toolkit.`
+- Source: `origin/main` at `a5330ad44a704f650cb7cd73735581852d6eed56`
+- Release baseline: `v1.0.0rc7`
+- Branch: `feature/stage11-production-validation`
+- Current phase: Stage 11 setup and repository audit
+
+## Recovery
+
+Use the actual Git root returned by `git rev-parse --show-toplevel`.
+
+```bash
+git rev-parse --show-toplevel
+git status --short --branch
+git log -1 --oneline
+git branch --show-current
+```
+
+The Stage 11 branch must be based on the fetched `origin/main` that points to the
+`v1.0.0rc7` release commit. Do not recreate the project or reset existing work.
+
+## Stage Status
+
+| Stage | Status | Evidence / notes |
+| --- | --- | --- |
+| 0. Branch and recovery setup | In progress | Branch created from `origin/main`; rc7 verified |
+| 1. AI providers | Partial / blocked for real API | Official endpoints checked; 105 mock suite tests passed; real paid APIs require explicit permission and keys |
+| 2. Multi-agent system | Not started | 20 agents, model assignment, controlled handoff, budget/time/request limits |
+| 3. Professional IDE | Not started | Editor, tabs, search, highlighting, Git/diff, explorer, themes, recovery/checkpoints |
+| 4. Security | Not started | API key protection, traversal/symlink/injection/command safety, external transfer confirmation |
+| 5. Unreal Engine / Blender | Not started | Real editor validation only if editors are available |
+| 6. Performance | Not started | RAM/CPU, large-project indexing, i5-13420H profile/validation |
+| 7. Open source readiness | Not started | English/Ukrainian README, honest limits, impact/support application materials |
+| 8. Quality assurance | Not started | Preserve tests; add regression/integration; Windows/Linux Python matrix; GUI smoke |
+| 9. Release engineering | Not started | rc8, checkpoints, push/PR/CI 6/6, release artifacts/pre-release |
+
+## Checkpoints
+
+- `2026-12-31T20:00:09Z`: branch created from `origin/main`; rc7 verified.
+
+## Decisions and Limitations
+
+- No paid API calls will be made without explicit permission.
+- Real editor tests will not be claimed unless the corresponding editor is available.
+- No secrets, API keys, logs containing secrets, or secret-bearing reports will be committed.
+- Mock tests and real API tests will remain explicitly separated.
+- No users, downloads, stars, or test results will be invented.
+
+## AI Provider Audit
+
+- Official endpoint comparison completed for OpenAI, Anthropic, Gemini, DeepSeek,
+  Qwen/Alibaba Cloud Model Studio, OpenRouter, and Ollama.
+- OpenAI: `/v1/models` and `/v1/chat/completions` remain supported; current
+  official docs recommend Responses for new projects, while Chat Completions
+  remains a supported compatibility surface.
+- Anthropic: `/v1/models` and `/v1/messages`; current official docs use
+  `anthropic-version: 2026-10-21`. Adapter updated to that version.
+- Gemini: `/v1beta/models`, `/v1beta/models/{model}:generateContent`, and
+  `streamGenerateContent`. Adapter now sends system messages as top-level
+  `systemInstruction` instead of a user-role turn.
+- DeepSeek: official chat endpoint `/chat/completions` under
+  `https://api.deepseek.com`; model names are user-entered and not invented.
+- Qwen: official Alibaba Cloud Model Studio Chat-compatible endpoint is
+  `/compatible-mode/v1/chat/completions`; current official Chat-compatible
+  page directs users to the console for model names and does not expose a
+  stable model-list endpoint. Qwen remains manual model-entry.
+- OpenRouter: `/api/v1/models` and `/api/v1/chat/completions`; current docs
+  warn that unfiltered model discovery can be several hundred KB and supports
+  limit/offset. Adapter currently requests the full catalog.
+- Ollama: local `/api/tags` and `/api/chat`; hosted direct cloud uses
+  `https://ollama.com/api` and Bearer auth. Adapter now sends a supplied
+  hosted Ollama API key as Authorization.
+- Mock tests are explicitly mocked and do not prove real provider availability.
+- Real API tests are not run because no explicit permission or credentials
+  were provided. No paid API call was made.
+- Cancellation: mock tests cover Event cancellation and stream cancellation;
+  blocking non-stream cancellation is only checked before request start and
+  cannot interrupt an already-blocked urllib request. This remains a gap.
+- Timeout: current adapter uses urllib socket timeout; real provider timeout
+  behavior is not validated without real API access.
+- Rate limits: HTTP 429 mapping is covered by mock tests; real provider
+  headers/retry behavior are not validated without real API access.

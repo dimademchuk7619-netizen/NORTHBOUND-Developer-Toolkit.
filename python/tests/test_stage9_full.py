@@ -126,6 +126,41 @@ class Stage9MockCases(unittest.TestCase):
         with patch("urllib.request.urlopen",return_value=Response(data)):
             self.assertEqual(chat("openrouter","m",[{"role":"user","content":"x"}],api_key_value="k"),"ok")
 
+    def test_gemini_system_instruction_payload(self):
+        captured={}
+        def fake(url,data,headers,timeout,cancel=None):
+            captured["payload"]=data
+            return b'{"candidates":[{"content":{"parts":[{"text":"ok"}]}}]}'
+        with patch("nbtk.ai._request",fake):
+            self.assertEqual(chat("gemini","m",[{"role":"system","content":"rules"},
+                                                {"role":"user","content":"x"}],
+                                  api_key_value="k"),"ok")
+        self.assertEqual(captured["payload"]["systemInstruction"],
+                         {"parts":[{"text":"rules"}]})
+        self.assertEqual(captured["payload"]["contents"],
+                         [{"role":"user","parts":[{"text":"x"}]}])
+
+    def test_ollama_hosted_key_authorization(self):
+        captured={}
+        def fake(url,data,headers,timeout,cancel=None):
+            captured["headers"]=headers
+            return b'{"message":{"content":"ok"}}'
+        with patch("nbtk.ai._request",fake):
+            self.assertEqual(chat("ollama","m",[{"role":"user","content":"x"}],
+                                  base_url="https://ollama.com/api",
+                                  api_key_value="k"),"ok")
+        self.assertEqual(captured["headers"]["Authorization"],"Bearer k")
+
+    def test_anthropic_current_version_header(self):
+        captured={}
+        def fake(url,data,headers,timeout,cancel=None):
+            captured["headers"]=headers
+            return b'{"content":[{"text":"ok"}]}'
+        with patch("nbtk.ai._request",fake):
+            self.assertEqual(chat("anthropic","m",[{"role":"user","content":"x"}],
+                                  api_key_value="k"),"ok")
+        self.assertEqual(captured["headers"]["anthropic-version"],"2026-10-21")
+
 
 def make_provider_test(provider):
     def test(self):
