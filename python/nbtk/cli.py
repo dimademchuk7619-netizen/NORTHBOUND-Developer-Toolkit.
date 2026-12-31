@@ -5,13 +5,18 @@ from pathlib import Path
 
 from . import __version__, clipboard
 from .analyze import analyze_file, recommend
+from .advanced import (PROFILES, analyze_assets, analyze_geometry, analyze_lighting,
+                       analyze_materials, extended_compare)
 from .assets import find_duplicates, inventory
 from .backup import backup, verify
+from .benchmark import benchmark
+from .cache import JsonCache
 from .compare import compare_files
 from .dashboard import write
 from .config import load_config
 from .export import export_report
 from .health import health
+from .gui_arch import gui_architecture
 from .jsonlog import emit
 from .restore import restore
 from .textures import analyze_textures
@@ -43,6 +48,33 @@ def _dashboard(args):
     return {"written": str(write(report, args.output))}
 
 
+def _advanced(args):
+    cache = JsonCache(args.cache) if args.cache else None
+    return analyze_assets(args.root, args.profile, args.workers, cache, args.max_files,
+                          args.memory_limit_mb)
+
+
+def _geometry(args):
+    report = json.loads(args.report.read_text(encoding="utf-8-sig"))
+    return analyze_geometry(report, args.polygon_budget)
+
+
+def _materials(args):
+    report = json.loads(args.report.read_text(encoding="utf-8-sig"))
+    return analyze_materials(report)
+
+
+def _lighting(args):
+    report = json.loads(args.report.read_text(encoding="utf-8-sig"))
+    return analyze_lighting(report, args.max_shadow_lights)
+
+
+def _extended_compare(args):
+    before = json.loads(args.before.read_text(encoding="utf-8-sig"))
+    after = json.loads(args.after.read_text(encoding="utf-8-sig"))
+    return extended_compare(before, after)
+
+
 def build_parser():
     parser = argparse.ArgumentParser(prog="nbtk", description="NORTHBOUND Developer Toolkit")
     parser.add_argument("--version", action="version", version=f"nbtk {__version__}")
@@ -63,6 +95,24 @@ def build_parser():
     add("duplicates", "find identical files", _duplicates, "root")
     add("inventory", "asset inventory", _inventory, "root")
     add("compare", "BEFORE/AFTER comparison", lambda a: compare_files(a.before, a.after), "before", "after")
+    add("diff", "extended BEFORE/AFTER report", _extended_compare, "before", "after")
+    a = add("advanced", "advanced asset analyzer", _advanced, "root")
+    a.add_argument("--profile", choices=tuple(PROFILES), default="MEDIUM")
+    a.add_argument("--workers", type=int, default=0)
+    a.add_argument("--cache", type=Path)
+    a.add_argument("--max-files", type=int, default=0)
+    a.add_argument("--memory-limit-mb", type=int, default=0)
+    g = add("geometry", "geometry/polygon budget", _geometry, "report")
+    g.add_argument("--polygon-budget", type=int, default=1000000)
+    add("materials", "material report", _materials, "report")
+    l = add("lighting", "lighting report", _lighting, "report")
+    l.add_argument("--max-shadow-lights", type=int, default=4)
+    b = commands.add_parser("benchmark", help="real local benchmark")
+    b.add_argument("root", type=Path)
+    b.add_argument("--repeats", type=int, default=3)
+    b.add_argument("--workers", type=int, default=0)
+    b.set_defaults(func=lambda a: benchmark(a.root, a.repeats, a.workers))
+    add("gui-architecture", "future desktop GUI contract", lambda a: gui_architecture())
     add("analyze", "analyze a level or scene report",
         lambda a: analyze_file(a.report, a._config["max_shadow_lights"],
                                a._config["max_material_slots"]), "report")

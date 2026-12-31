@@ -1,5 +1,22 @@
 # Examples
 
+## Stage 6 advanced analysis
+
+```sh
+nbtk advanced /path/to/Project --profile HIGH --workers 4 --memory-limit-mb 256
+nbtk advanced /path/to/Project --profile AAA --cache .northbound-cache
+nbtk geometry editor-report.json --polygon-budget 2500000
+nbtk materials editor-report.json
+nbtk lighting editor-report.json --max-shadow-lights 6
+nbtk diff before.json after.json
+nbtk benchmark /path/to/Project --repeats 5 --workers 4
+nbtk gui-architecture
+```
+
+Advanced asset estimates are heuristics. Geometry, material and lighting values
+come from editor reports. Benchmark output contains real elapsed-time samples
+from the current machine and does not imply cross-machine performance.
+
 ## Project health and dashboard
 
 ```sh

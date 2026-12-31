@@ -48,7 +48,9 @@ def audit_level():
                             "blend_mode": _text(_property(base, "blend_mode")) if base else None}
     for path, info in materials_detail.items():
         info["slots"] = materials[path]
-    return {"actor_count": len(actors), "actor_classes": dict(classes),
+    return {"report_schema": "northbound-unreal-v1",
+            "integration": "Unreal Editor Python API",
+            "actor_count": len(actors), "actor_classes": dict(classes),
             "light_components": len(lights), "lights": lights,
             "materials_detail": materials_detail, "mesh_component_usage": dict(meshes),
             "material_slot_usage": dict(materials),

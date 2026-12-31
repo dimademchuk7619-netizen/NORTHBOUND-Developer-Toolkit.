@@ -48,7 +48,8 @@ b.style.height=(v/max*100)+'%';b.title=k+': '+v;const x=document.createElement('
 
 SECTIONS = (("findings", "Findings"), ("changes", "Changes"), ("added", "Added"), ("removed", "Removed"),
             ("duplicates", "Duplicate groups"), ("textures", "Textures"), ("problems", "Backup problems"),
-            ("recommendations", "Recommendations"), ("errors", "Scan errors"))
+            ("recommendations", "Recommendations"), ("errors", "Scan errors"), ("assets", "Assets"),
+            ("dependencies", "Resource dependencies"), ("potentially_unused", "Potentially unused"))
 
 
 def _text(item):
@@ -94,6 +95,10 @@ def render(report):
     stats = "".join(
         f"<div><dt>{html.escape(k.replace('_', ' '))}</dt><dd>{html.escape(str(v))}</dd></div>"
         for k, v in report.items() if k != "score" and isinstance(v, (int, float, str)))
+    stats += "".join(
+        f"<div><dt>{html.escape(k.replace('_', ' '))}</dt><dd>{html.escape(json.dumps(v, ensure_ascii=True))}</dd></div>"
+        for k, v in report.items() if k in ("categories", "bytes_by_category",
+                                             "optimization_profile") and isinstance(v, dict))
     score = html.escape(str(report.get("score", "N/A")))
     digest = base64.b64encode(hashlib.sha256(JS.encode()).digest()).decode()
     body = "".join(parts) or "<p>This report has no entries.</p>"

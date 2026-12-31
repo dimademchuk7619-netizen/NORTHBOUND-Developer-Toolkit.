@@ -2,7 +2,7 @@
 
 NORTHBOUND — відкритий MIT-інструмент для read-only аудиту проєктів, inventory активів, пошуку дублікатів, texture budget, аналізу геометрії/матеріалів/освітлення, безпечних backup/restore, BEFORE/AFTER порівняння та автономних HTML dashboard.
 
-> **Release candidate:** Версія 1.0.0rc2 не є стабільним релізом. Реальне тестування Unreal Engine та Blender ще не проведено.
+> **Release candidate:** Версія 1.0.0rc3 не є стабільним релізом. Реальне тестування Unreal Engine та Blender ще не проведено.
 
 ## Встановлення
 
@@ -25,6 +25,12 @@ nbtk verify /path/to/backups/project-1
 nbtk restore /path/to/backups/project-1 /path/to/restored
 nbtk dashboard health.json -o health.html
 nbtk export health.json --format csv -o health.csv
+nbtk advanced /path/to/Project --profile HIGH --workers 4 --memory-limit-mb 256
+nbtk geometry editor-report.json --polygon-budget 2500000
+nbtk materials editor-report.json
+nbtk lighting editor-report.json
+nbtk diff before.json after.json
+nbtk benchmark /path/to/Project --repeats 3
 ```
 
 Підтримувані Python: 3.10, 3.11, 3.12. CI: Linux і Windows. Runtime-залежностей без оплати немає.

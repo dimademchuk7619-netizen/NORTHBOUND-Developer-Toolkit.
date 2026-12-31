@@ -1,8 +1,9 @@
-# 1.0.0rc2 release candidate
+# 1.0.0rc3 release candidate
 
-Professional branding, hardened backup/restore validation, TOML configuration,
-structured logging, JSON/CSV export, expanded inventory, and an autonomous
-responsive dashboard. See CHANGELOG.md.
+Advanced Asset Analyzer, optimization profiles, geometry/polygon, texture/VRAM,
+material, lighting and dependency analysis, potential-unused candidates,
+controlled parallel scanning/cache, real local benchmarks, extended diff reports,
+and a future desktop GUI architecture contract. See CHANGELOG.md.
 
 Upgrade: install from the repository root with `python -m pip install .`
 (`pip install ./python` no longer works).

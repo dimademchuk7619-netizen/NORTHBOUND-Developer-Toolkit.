@@ -1,6 +1,23 @@
 # Changelog
 
-## 1.0.0rc2 (unreleased)
+## 1.0.0rc3 (unreleased)
+
+### Added
+- Advanced Asset Analyzer with profiles LOW/MEDIUM/HIGH/ULTRA/AAA.
+- Geometry/polygon, texture/VRAM, material, lighting and dependency analysis.
+- Potentially-unused resource candidates without deletion.
+- Controlled parallel scanning, bounded file scan and JSON cache.
+- Real local benchmark suite with elapsed-time samples.
+- Extended BEFORE/AFTER diff reports.
+- Desktop GUI architecture contract.
+- Advanced dashboard sections for assets/dependencies/potentially-unused.
+
+### Changed
+- Target version is 1.0.0rc3.
+- Blender reports include report schema and polygon count.
+- Unreal reports include report schema and integration label.
+
+## 1.0.0rc2
 
 ### Added
 - Professional branding assets and English/Ukrainian README.

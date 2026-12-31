@@ -15,6 +15,8 @@ def mesh_metrics(mesh):
         edge_faces.update(tuple(sorted(key)) for key in polygon.edge_keys)
     used = {index for edge in mesh.edges for index in edge.vertices}
     return {
+        "report_schema": "northbound-blender-v1",
+        "integration": "Blender Python API",
         "non_manifold_edges": sum(1 for n in edge_faces.values() if n > 2),
         "open_edges": sum(1 for n in edge_faces.values() if n == 1),
         "loose_vertices": len(mesh.vertices) - len(used),
@@ -40,6 +42,7 @@ def audit_scene():
         "mesh_objects": len(meshes),
         "unique_meshes": len(unique_meshes),
         "base_polygons_instanced": sum(len(o.data.polygons) for o in meshes),
+        "polygon_count": sum(len(o.data.polygons) for o in meshes),
         "base_vertices_unique": sum(len(m.vertices) for m in unique_meshes.values()),
         "geometry": geometry(meshes),
         "lights": [{"name": o.name, "type": o.data.type, "energy": o.data.energy,
