@@ -1,0 +1,8 @@
+graft python/tests
+graft tests
+graft unreal
+graft blender
+graft docs
+graft scripts
+include *.md LICENSE
+global-exclude *.py[cod]

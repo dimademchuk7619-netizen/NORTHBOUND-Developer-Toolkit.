@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "northbound-toolkit"
+version = "1.0.0rc1"
+description = "Read-only auditing and safe backup tools for Unreal Engine and Blender projects"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[project.scripts]
+nbtk = "nbtk.cli:main"
+
+[tool.setuptools]
+packages = ["nbtk", "northbound_toolkit"]
+package-dir = { "nbtk" = "python/nbtk", "northbound_toolkit" = "northbound_toolkit" }
