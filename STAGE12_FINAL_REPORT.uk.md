@@ -25,10 +25,10 @@ Stage 12 підготував RC8 для професійного публічн
 - branch: `feature/stage12-public-launch`
 - RC8 tag/release: `v1.0.0rc8`
 - RC8 target commit: `74d9711ac15bf0bb05d7d5ca8f7fcceea8b585de`
-- CI exact commit: `1f7a7bdb3fbfa0ddbc78829b73fbf3c02338ce0a`
-- GitHub CI run: `53034764022`
+- CI exact commit: `08236e6054fe5e61aa1845a7aea420c89a97b581`
+- GitHub CI run: `53035075683`
 - CI URL:
-  https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./actions/runs/53034764022
+  https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./actions/runs/53035075683
 
 ## Коміти Stage 12
 
@@ -36,15 +36,16 @@ Stage 12 підготував RC8 для професійного публічн
 - `f254c70` — reproducible demo and corrected CLI docs
 - `81039f7` — GitHub Pages/community/recovery checkpoint
 - `1f7a7bd` — checkpoint update with Pages commit
+- `08236e6` — final Ukrainian report and recovery checkpoint
 
-Після цього коміту створюється фінальний report/checkpoint commit; exact
-current commit визначається через `git rev-parse HEAD`.
+Exact current commit після наступного commit визначається через
+`git rev-parse HEAD`.
 
 ## Реальна перевірка
 
 ### GitHub Actions
 
-Push-trigger `Python tests` для exact commit `1f7a7bd` завершився success:
+Push-trigger `Python tests` для exact commit `08236e6` завершився success:
 
 - test (3.10): success
 - test (3.11): success
@@ -70,11 +71,21 @@ Push-trigger `Python tests` для exact commit `1f7a7bd` завершився s
 - `pip check`: no broken requirements.
 - `pip-audit`: 3 known vulnerabilities in environment packages:
   bleach 6.4.0, soupsieve 3.0.4, tornado 6.6.
+- Isolated project-only venv: `pip freeze` contained only
+  `northbound-toolkit @ file:///workspaces/...`; `Requires:` was empty.
+- Isolated venv with project + pip-audit: `pip-audit --local` reported
+  `No known vulnerabilities found`; northbound-toolkit was skipped because
+  it is not on PyPI.
 - `northbound-toolkit` не було знайдено на PyPI для audit; `pip-audit`
   пропустив його з причиною dependency not found on PyPI.
 - Project dependency manifest is limited to conditional `tomli>=2` for Python
   <3.11. The environment vulnerabilities are not evidence that NORTHBOUND
   directly depends on bleach/soupsieve/tornado.
+- The isolated project-only venv had no runtime dependencies. The isolated
+  project+pip-audit venv had no known vulnerabilities. Therefore the
+  bleach/soupsieve/tornado findings in the current shared environment are
+  unrelated to NORTHBOUND runtime dependencies; they belong to unrelated
+  packages/tools in that shared environment.
 - Existing security/dependency audits remain the primary project evidence.
 - External AI, terminal and path/symlink boundaries retain documented
   limitations.

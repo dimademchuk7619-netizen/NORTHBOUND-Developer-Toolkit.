@@ -17,7 +17,7 @@ Use this file to resume Stage 12 after closing Copilot or the current session.
 - `f254c70` — reproducible demo and corrected CLI docs
 - `81039f7` — GitHub Pages/community/recovery checkpoint
 - `1f7a7bd` — checkpoint update with Pages commit
-- final report/checkpoint commit — created after this checkpoint update
+- `08236e6` — final Ukrainian report and recovery checkpoint
 
 ## Completed work
 
@@ -71,10 +71,14 @@ gh run list --limit 20
 - Exact Stage 12 Windows EXE workflow was not dispatched.
 - `pip-audit` found 3 environment-package vulnerabilities; project audit
   could not audit northbound-toolkit because it is not on PyPI.
+- Isolated project-only venv had no runtime dependencies.
+- Isolated project+pip-audit venv reported no known vulnerabilities.
+- Current shared-env bleach/soupsieve/tornado findings are unrelated to
+  NORTHBOUND runtime dependencies.
 
 ## Final validation snapshot
 
-- GitHub Python CI run 53034764022 exact commit 1f7a7bd: success.
+- GitHub Python CI run 53035075683 exact commit 08236e6: success.
 - 6 jobs: Linux/Windows Python 3.10/3.11/3.12.
 - Local legacy: 5 tests OK.
 - Local Stage 3: 479 tests OK, skipped=3.
@@ -84,6 +88,8 @@ gh run list --limit 20
 - benchmark: 64 files, 4096 bytes/file, 3 repeats, 4 workers.
 - Windows EXE exact branch: blocked by 403 token.
 - Pages/Discussions: manual owner settings required.
+- Current exact branch commit: `08236e6` at checkpoint creation.
+- After any subsequent commit, run `git rev-parse HEAD`.
 
 ## Final report rule
 
