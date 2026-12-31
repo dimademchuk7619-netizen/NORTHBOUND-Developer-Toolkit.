@@ -620,6 +620,9 @@ class ProfessionalIde:
             conn.execute("CREATE TABLE IF NOT EXISTS memory(key TEXT PRIMARY KEY,value TEXT)")
             count = 0
             seen = set()
+            existing = {row[0]: (row[1], row[2])
+                        for row in conn.execute("SELECT path,mtime,size FROM project_index")}
+            changed = []
             try:
                 for path in self._iter_project_files(project):
                     if self.cancel.is_set():
@@ -631,17 +634,17 @@ class ProfessionalIde:
                         if stat.st_size > 5_000_000:
                             conn.execute("DELETE FROM project_index WHERE path=?", (rel,))
                             continue
-                        row = conn.execute("SELECT mtime,size FROM project_index WHERE path=?", (rel,))
-                        old = row.fetchone()
+                        old = existing.get(rel)
                         if old != (stat.st_mtime, stat.st_size):
-                            conn.execute("INSERT OR REPLACE INTO project_index(path,mtime,size) VALUES(?,?,?)",
-                                         (rel, stat.st_mtime, stat.st_size))
+                            changed.append((rel, stat.st_mtime, stat.st_size))
                         count += 1
                     except OSError:
                         continue
-                existing = {row[0] for row in conn.execute("SELECT path FROM project_index")}
+                conn.executemany("INSERT OR REPLACE INTO project_index(path,mtime,size) VALUES(?,?,?)",
+                                 changed)
+                existing_paths = set(existing)
                 conn.executemany("DELETE FROM project_index WHERE path=?",
-                                 ((path,) for path in existing - seen))
+                                 ((path,) for path in existing_paths - seen))
                 conn.commit()
                 self.root.after(0, lambda: self.progress.set(f"Indexed {count} files"))
             except Exception as exc:

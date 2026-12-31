@@ -31,7 +31,7 @@ The Stage 11 branch must be based on the fetched `origin/main` that points to th
 | 3. Professional IDE | Complete (local validation) | Editor/tabs/search/highlight/Git/diff/explorer/themes smoke; async local session checkpoints and restart restore |
 | 4. Security | Complete (local validation) | API key/traversal/symlink/injection/command audit; external confirmation; backup verify; dependency audit |
 | 5. Unreal Engine / Blender | Partial / blocked | Real scripts prepared; editors unavailable; no real runtime claim |
-| 6. Performance | Not started | RAM/CPU, large-project indexing, i5-13420H profile/validation |
+| 6. Performance | Complete (current machine; i5 unverified) | Reproducible benchmark, 10k iteration, batched SQLite indexing; i5 profile unverified |
 | 7. Open source readiness | Not started | English/Ukrainian README, honest limits, impact/support application materials |
 | 8. Quality assurance | Not started | Preserve tests; add regression/integration; Windows/Linux Python matrix; GUI smoke |
 | 9. Release engineering | Not started | rc8, checkpoints, push/PR/CI 6/6, release artifacts/pre-release |
@@ -162,3 +162,17 @@ The Stage 11 branch must be based on the fetched `origin/main` that points to th
 - No claim of successful Unreal 5.8 or Blender 5.x runtime testing is made.
 - Real engine validation remains blocked until an editor executable and
   trusted test project/scene are available.
+
+## Performance Audit
+
+- Current machine: Linux x86_64, Xeon Platinum 8370C, 2 logical CPUs,
+  7.8 GiB RAM, 2.1 GiB available at capture.
+- Reproducible 64-file/4096-byte benchmark: SHA-256 average 0.0011615 s;
+  parallel scan average 0.0074467 s, 5 repeats, 4 workers.
+- 10k file iteration: 0.1184 s.
+- IDE incremental indexing changed to one existing-row load, in-memory
+  comparison, batched insert/update and batched stale deletion.
+- Full 10k incremental index rerun after optimization was not performed.
+- i5-13420H/Intel UHD/16 GB hardware was unavailable; target profile remains
+  unverified.
+- No sustained soak, GUI frame-time or cross-machine claim.
