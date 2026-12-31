@@ -190,7 +190,8 @@ class ParallelTests(TempCase):
 
     def test_scan_nested(self):
         self.put("sub/a")
-        self.assertEqual(scan_parallel(self.root)[0]["path"].endswith("sub/a"), True)
+        parts = Path(scan_parallel(self.root)[0]["path"]).parts
+        self.assertEqual(parts[-2:], ("sub", "a"))
 
     def test_scan_error_entry(self):
         self.put("a")
