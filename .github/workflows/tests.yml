@@ -11,12 +11,15 @@ jobs:
         os: [ubuntu-latest, windows-latest]
         python-version: ['3.10', '3.12']
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+        with:
+          path: source
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
       - name: Legacy tests
+        working-directory: source
         run: python -m unittest discover -s tests -v
       - name: Stage 3 tests
-        working-directory: python
+        working-directory: source/python
         run: python -m unittest discover -s tests -v
