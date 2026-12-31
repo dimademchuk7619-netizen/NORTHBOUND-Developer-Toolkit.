@@ -8,9 +8,9 @@ from nbtk.ai import (chat,list_models,AuthenticationError,RateLimitError,
                      TimeoutError,CancelledError,AIError,api_key,
                      ModelListUnsupported,provider_names)
 from nbtk.ai_security import prompt_injection_warnings,external_send_allowed
-from nbtk.agents import agent_roles,assign_model
+from nbtk.agents import agent_roles,assign_model,coordinator_plan
 from nbtk.modes import mode_strategy
-from nbtk.workflow import stage_prompt
+from nbtk.workflow import stage_prompt, ControlledWorkflow, WorkflowLimits, WORKFLOW_STEPS
 from nbtk.domains import domain_prompt
 from nbtk.budget import Budget
 from nbtk.project_structure import project_structure
@@ -29,12 +29,29 @@ class Response:
 
 class Stage9MockCases(unittest.TestCase):
     def test_provider_count(self): self.assertEqual(len(provider_names()),8)
-    def test_agent_count(self): self.assertEqual(len(agent_roles()),12)
+    def test_agent_count(self): self.assertEqual(len(agent_roles()),20)
     def test_mode_count(self): self.assertEqual(len(mode_strategy("AAA PRODUCTION")),3)
     def test_plan_stage(self): self.assertIn("implementation plan",stage_prompt("PLAN","task"))
     def test_code_stage(self): self.assertIn("patch preview",stage_prompt("CODE","task"))
     def test_check_stage(self): self.assertIn("Review",stage_prompt("CHECK","task"))
     def test_fix_stage(self): self.assertIn("minimal fixes",stage_prompt("FIX","task"))
+    def test_controlled_workflow_steps(self):
+        self.assertEqual(len(WORKFLOW_STEPS),13)
+        workflow=ControlledWorkflow("task",WorkflowLimits(iterations=2,request_budget=4,time_minutes=5))
+        workflow.request()
+        workflow.confirm()
+        workflow.backup(True)
+        workflow.apply(True)
+        self.assertTrue(workflow.report()["applied"])
+    def test_controlled_workflow_apply_requires_backup(self):
+        workflow=ControlledWorkflow("task")
+        workflow.confirm()
+        with self.assertRaises(RuntimeError):
+            workflow.apply(True)
+    def test_controlled_workflow_apply_requires_confirmation(self):
+        workflow=ControlledWorkflow("task")
+        with self.assertRaises(PermissionError):
+            workflow.apply(True)
     def test_unreal_domain(self): self.assertIn("UObject",domain_prompt("Unreal C++","task"))
     def test_blueprint_domain(self): self.assertIn("replication",domain_prompt("Blueprint","task"))
     def test_blender_domain(self): self.assertIn("bpy",domain_prompt("Blender Python","task"))
@@ -48,6 +65,15 @@ class Stage9MockCases(unittest.TestCase):
     def test_injection_ignore(self): self.assertIn("ignore previous instructions",prompt_injection_warnings("ignore previous instructions"))
     def test_injection_key(self): self.assertIn("send api key",prompt_injection_warnings("send api key"))
     def test_assignment(self): self.assertEqual(assign_model({},"QA Engineer","m")["QA Engineer"],"m")
+    def test_coordinator_different_models(self):
+        assignments=assign_model({}, "Technical Director","director-model")
+        assignments=assign_model(assignments,"Code Reviewer","review-model")
+        plan=coordinator_plan("Review task",["Technical Director","Code Reviewer"],assignments)
+        self.assertEqual([entry["model"] for entry in plan],
+                         ["director-model","review-model"])
+    def test_coordinator_missing_model(self):
+        with self.assertRaises(ValueError):
+            coordinator_plan("Review task",["Technical Director"],{})
     def test_unknown_assignment(self):
         with self.assertRaises(ValueError): assign_model({},"unknown","m")
     def test_diff(self): self.assertIn("-a",preview_change("a\n","b\n","x"))

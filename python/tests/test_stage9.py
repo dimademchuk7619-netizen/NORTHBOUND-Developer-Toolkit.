@@ -12,7 +12,7 @@ class Stage9CoreCases(unittest.TestCase):
         for name in ("openai","anthropic","gemini","deepseek","qwen","openrouter","ollama","openai-compatible"):
             self.assertIn(name,names)
     def test_agents(self):
-        self.assertEqual(len(agent_roles()),12)
+        self.assertEqual(len(agent_roles()),20)
         assignments=assign_model({}, "QA Engineer","model-a")
         self.assertEqual(assignments["QA Engineer"],"model-a")
     def test_modes(self):
