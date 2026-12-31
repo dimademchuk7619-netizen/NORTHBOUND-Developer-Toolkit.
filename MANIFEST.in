@@ -6,5 +6,6 @@ graft docs
 graft scripts
 graft assets
 graft demo_project
+graft engine_fixtures
 include *.md LICENSE
 global-exclude *.py[cod]

@@ -32,7 +32,17 @@ def load_plugins(directory):
     return plugins
 
 
-def run_plugins(directory, report):
+def discover_plugins(directory):
+    """List plugin filenames without executing plugin code."""
+    directory = Path(directory).resolve()
+    if not directory.is_dir():
+        raise ValueError("Plugin directory does not exist")
+    return [{"name": path.stem, "path": str(path)} for path in sorted(directory.glob("*.py"))]
+
+
+def run_plugins(directory, report, confirm=False):
+    if not confirm:
+        raise ValueError("Third-party plugin execution requires confirm=True")
     results = []
     for plugin in load_plugins(directory):
         result = plugin["module"].analyze(report)

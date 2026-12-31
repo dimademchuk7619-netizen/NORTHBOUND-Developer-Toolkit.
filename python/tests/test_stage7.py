@@ -47,7 +47,7 @@ class PluginTests(TempCase):
 
     def test_run_plugin(self):
         self.plugin()
-        result = run_plugins(self.root / "plugins", {"asset_count": 3})
+        result = run_plugins(self.root / "plugins", {"asset_count": 3}, confirm=True)
         self.assertEqual(result["results"][0]["result"]["asset_count"], 3)
 
     def test_missing_directory(self):
@@ -75,7 +75,7 @@ class PluginTests(TempCase):
             "def analyze(r): return []\n"
         ).encode())
         with self.assertRaises(ValueError):
-            run_plugins(self.root / "plugins", {})
+            run_plugins(self.root / "plugins", {}, confirm=True)
 
     def test_empty_directory(self):
         (self.root / "plugins").mkdir()
@@ -85,12 +85,13 @@ class PluginTests(TempCase):
         self.plugin()
         code, out, _ = self.run_cli("plugins", self.root / "plugins")
         self.assertEqual(code, 0)
-        self.assertIn('"Demo"', out)
+        self.assertIn('"demo"', out)
 
     def test_cli_run(self):
         self.plugin()
         report = self.put("report.json", b'{"asset_count":2}')
-        code, out, _ = self.run_cli("plugins", self.root / "plugins", "--run", "--report", report)
+        code, out, _ = self.run_cli("plugins", self.root / "plugins", "--run", "--confirm",
+                                    "--report", report)
         self.assertEqual(code, 0)
         self.assertIn('"asset_count": 2', out)
 
