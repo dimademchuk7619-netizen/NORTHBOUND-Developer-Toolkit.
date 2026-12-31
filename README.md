@@ -14,7 +14,7 @@
 
 NORTHBOUND is an open-source, MIT-licensed toolkit for read-only project auditing, asset inventory, duplicate detection, texture budgeting, geometry/material/lighting analysis, safe backup and restore, BEFORE/AFTER comparison, and autonomous HTML dashboards.
 
-> **Release candidate:** Version 1.0.0rc8 is not a stable release. Real Unreal Engine and Blender runtime testing has not yet been performed.
+> **Release candidate:** Version 1.0.0rc8 is not a stable release. Real Unreal Engine and Blender runtime testing has not yet been performed. Do not publish 1.0.0 stable until both editor runtimes are verified.
 
 ## Installation
 
@@ -25,36 +25,32 @@ python -m pip install .
 nbtk --version
 ```
 
-Without installation:
+For a source checkout without installing:
 
 ```sh
 ./scripts/nbtk.sh --version
 .\scripts\nbtk.ps1 --version
 ```
 
+Python 3.10-3.12 is supported. See [installation guide](docs/install.md)
+for Windows/Linux, virtual environments, editable installs, source wrappers,
+portable Windows EXE and troubleshooting.
+
 ## Quick start
 
 ```sh
-nbtk health /path/to/Project --config northbound.toml
-nbtk inventory /path/to/Project
-nbtk duplicates /path/to/Project
-nbtk textures /path/to/Project --budget-mb 512 --max-size 4096
-nbtk analyze editor-report.json
-nbtk backup /path/to/Project /path/to/backups/project-1
-nbtk verify /path/to/backups/project-1
-nbtk restore /path/to/backups/project-1 /path/to/restored
-nbtk compare before.json after.json
-nbtk dashboard health.json -o health.html
-nbtk export health.json --format csv -o health.csv
-nbtk advanced /path/to/Project --profile HIGH --workers 4 --memory-limit-mb 256
-nbtk geometry editor-report.json --polygon-budget 2500000
-nbtk materials editor-report.json
-nbtk lighting editor-report.json
-nbtk diff before.json after.json
-nbtk benchmark /path/to/Project --repeats 3
+nbtk health demo_project
+nbtk audit demo_project
+nbtk duplicates demo_project
+nbtk advanced demo_project --profile MEDIUM
+nbtk dashboard demo_report.json -o demo.html
 ```
 
-All commands emit JSON to stdout. `--copy` copies the result or error to the clipboard when supported. `--log-file` writes structured JSON Lines events.
+`demo_project` is placeholder data, not a real Unreal Engine project.
+The demo is safe to scan. Full commands and reproducible expected output are
+documented in [Quick Start](QUICK_START.md) and [demo project](demo_project/README.md).
+All commands emit JSON to stdout. `--copy` copies the result or error to the
+clipboard when supported. `--log-file` writes structured JSON Lines events.
 
 ## Stage 10.3 production validation (RC7 baseline)
 
@@ -132,14 +128,24 @@ The dashboard is a single offline HTML file. It has light/dark themes, responsiv
 
 ## Documentation
 
+- [Product page](https://dimademchuk7619-netizen.github.io/NORTHBOUND-Developer-Toolkit/)
+- [Installation guide](docs/install.md)
+- [Quick Start](QUICK_START.md)
 - [CLI reference](docs/cli.md)
+- [Professional IDE](docs/ide.md)
+- [Desktop GUI](docs/gui.md)
+- [Unreal Editor audit](docs/unreal-editor.md)
+- [Blender scene audit](docs/blender.md)
 - [Examples](docs/examples.md)
+- [FAQ](docs/faq.md)
+- [Feedback](docs/feedback.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security](SECURITY.md)
 - [Roadmap](ROADMAP.md)
 - [Changelog](CHANGELOG.md)
 - [Stage 10.3 validation report](docs/STAGE10_3_VALIDATION.md)
 - [Українська версія README](README.uk.md)
+- [Public launch materials](docs/public-launch.md)
 
 ## Important limitations
 

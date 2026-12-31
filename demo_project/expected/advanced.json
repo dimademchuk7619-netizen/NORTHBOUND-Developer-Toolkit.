@@ -1,0 +1,132 @@
+{
+  "schema": "northbound-advanced-v1",
+  "root": "<ROOT>",
+  "profile": "MEDIUM",
+  "measurement_policy": "heuristic estimates are not engine measurements",
+  "asset_count": 7,
+  "categories": {
+    "geometry": 1,
+    "material": 1,
+    "other": 3,
+    "texture": 1,
+    "unreal": 1
+  },
+  "bytes_by_category": {
+    "geometry": 22,
+    "material": 35,
+    "other": 1502,
+    "texture": 25,
+    "unreal": 102
+  },
+  "extensions": {
+    ".fbx": 1,
+    ".ini": 1,
+    ".json": 1,
+    ".md": 1,
+    ".mtl": 1,
+    ".png": 1,
+    ".uproject": 1
+  },
+  "assets": [
+    {
+      "path": "Demo.uproject",
+      "bytes": 102,
+      "category": "unreal",
+      "sha256": "82401d293dc552ea3ec860ccbf73784625f249baa40409b227e633b0f2d041c0",
+      "kind": "heuristic"
+    },
+    {
+      "path": "README.md",
+      "bytes": 1361,
+      "category": "other",
+      "sha256": "0721c3d7d21d204f0bf59cd5568efb101c7623706719c0cc645c249f48e61906",
+      "kind": "heuristic"
+    },
+    {
+      "path": "Config/DefaultEngine.ini",
+      "bytes": 30,
+      "category": "other",
+      "sha256": "75e4479bf618e6b3d7c015fb0b3ca8d0b7d129d4eb33ca8cc90b342d214b97ce",
+      "kind": "heuristic"
+    },
+    {
+      "path": "Content/demo_dependencies.json",
+      "bytes": 111,
+      "category": "other",
+      "sha256": "b757103844f8f9e9239e0f826691230d68f3946a8a3c7e5ae463531efdbae045",
+      "kind": "heuristic"
+    },
+    {
+      "path": "Content/Materials/demo_material.mtl",
+      "bytes": 35,
+      "category": "material",
+      "sha256": "ce02050244caf8309a1b35d9faf3b08c7f6381c9d2e288bf07edd87ffa299efb",
+      "kind": "heuristic"
+    },
+    {
+      "path": "Content/Meshes/demo_mesh.fbx",
+      "bytes": 22,
+      "category": "geometry",
+      "sha256": "41a8d1e683401a5383d12db63c586377fdcc59e22aeffcf35da154c97c552148",
+      "kind": "heuristic"
+    },
+    {
+      "path": "Content/Textures/demo_texture.png",
+      "bytes": 25,
+      "category": "texture",
+      "sha256": "6a0e5fb3d1aab60b5c407f4492422a7b8edbdadaf50631482623fa58ab5c1d3a",
+      "kind": "heuristic",
+      "measurement": "unreadable"
+    }
+  ],
+  "texture_count": 1,
+  "estimated_vram_bytes": 0,
+  "estimated_vram_mb": 0.0,
+  "dependencies": [
+    {
+      "source": "Config/DefaultEngine.ini",
+      "targets": [],
+      "unresolved": []
+    },
+    {
+      "source": "Content/Materials/demo_material.mtl",
+      "targets": [],
+      "unresolved": []
+    },
+    {
+      "source": "Content/Meshes/demo_mesh.fbx",
+      "targets": [],
+      "unresolved": []
+    },
+    {
+      "source": "Content/demo_dependencies.json",
+      "targets": [
+        "Content/Materials/demo_material.mtl",
+        "Content/Meshes/demo_mesh.fbx",
+        "Content/Textures/demo_texture.png"
+      ],
+      "unresolved": [
+        "Materials/demo_material.mtl",
+        "Meshes/demo_mesh.fbx",
+        "Textures/demo_texture.png"
+      ]
+    },
+    {
+      "source": "Demo.uproject",
+      "targets": [],
+      "unresolved": []
+    }
+  ],
+  "potentially_unused": [],
+  "unused_policy": "heuristic candidates; never deleted",
+  "findings": [],
+  "optimization_profile": {
+    "texture_budget_mb": 512,
+    "max_texture": 4096,
+    "polygon_budget": 1000000,
+    "vram_budget_mb": 1024,
+    "max_material_slots": 6,
+    "max_shadow_lights": 4
+  },
+  "errors": []
+}

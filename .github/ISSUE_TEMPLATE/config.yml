@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Questions and community discussion
+    url: https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./discussions
+    about: Ask installation, usage and workflow questions.
   - name: Security vulnerability
     url: https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./security
     about: Report vulnerabilities privately when available.

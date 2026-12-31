@@ -1,0 +1,14 @@
+title: "[Feedback] "
+body:
+  - type: textarea
+    id: feedback
+    attributes:
+      label: Feedback
+      description: Describe what you tried and the result.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Toolkit version, OS, Python, exact command and reproduction.

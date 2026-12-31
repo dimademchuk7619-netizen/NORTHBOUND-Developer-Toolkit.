@@ -24,7 +24,6 @@ Output is JSON on stdout. Exit codes: 0 success, 1 error, 2 failed verify, 130 i
 | `performance ROOT [--workers N] [--repeats N]` | Real sequential/parallel scan and memory samples |
 | `plugins DIRECTORY [--run --confirm --report REPORT]` | Discover/run explicit trusted plugins |
 | `audit ROOT` | Read-only asset count and byte size |
-| `inventory ROOT` | Asset categories, extensions and byte totals |
 | `duplicates ROOT` | Byte-identical files; nothing is deleted |
 | `textures ROOT [--budget-mb N] [--max-size N]` | PNG/JPEG/TGA estimated budget |
 | `analyze REPORT` | Unreal level or Blender scene report |
@@ -34,6 +33,10 @@ Output is JSON on stdout. Exit codes: 0 success, 1 error, 2 failed verify, 130 i
 | `backup SOURCE DEST` | Atomic staged backup with SHA-256 manifest |
 | `verify BACKUP` | Missing, corrupted, linked or unlisted files |
 | `restore BACKUP DEST` | Verify and restore into a new destination |
+
+Use `nbtk --help` and `nbtk <command> --help` for the exact options in the
+installed version. The table summarizes RC8 commands. `advanced` includes
+category/extension inventory data; `audit` reports asset count and bytes.
 
 ## TOML configuration
 

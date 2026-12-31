@@ -1,0 +1,17 @@
+title: "[FAQ] "
+body:
+  - type: markdown
+    attributes:
+      value: "Check the FAQ and installation guide before posting."
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: Include toolkit version, OS, Python and exact command.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Remove private paths, project names, credentials and user data.
