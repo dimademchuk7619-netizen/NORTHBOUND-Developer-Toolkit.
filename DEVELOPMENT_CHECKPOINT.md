@@ -16,6 +16,8 @@ Use this file to resume Stage 12 after closing Copilot or the current session.
 - `ba29f75` — public documentation and launch guidance
 - `f254c70` — reproducible demo and corrected CLI docs
 - `81039f7` — GitHub Pages/community/recovery checkpoint
+- `1f7a7bd` — checkpoint update with Pages commit
+- final report/checkpoint commit — created after this checkpoint update
 
 ## Completed work
 
@@ -32,15 +34,15 @@ Use this file to resume Stage 12 after closing Copilot or the current session.
 
 ## Resume next
 
-1. Run `git status` and confirm the branch.
+1. Run `git status`, `git rev-parse HEAD` and confirm the branch.
 2. Review current diff.
-3. Enable GitHub Discussions if repository settings allow.
-4. Enable GitHub Pages with workflow build type.
-5. Run Pages workflow on the Stage 12 branch.
-6. Run full CI for the exact branch/commit.
-7. Run security/stability/performance/compatibility checks.
-8. Update this checkpoint with final commit IDs and validation results.
-9. Prepare final Ukrainian report.
+3. Enable GitHub Discussions in repository Settings.
+4. Enable GitHub Pages Source: GitHub Actions.
+5. Merge the Pages workflow to default branch, then run Deploy GitHub Pages.
+6. Run exact Stage 12 Windows EXE workflow with a token that permits actions write.
+7. Run real Unreal Engine and Blender runtime verification.
+8. Update this checkpoint with the exact final commit ID.
+9. Publish stable 1.0.0 only after editor runtime gates.
 
 ## Validation commands
 
@@ -65,6 +67,23 @@ gh run list --limit 20
 - No user/download/star/review statistics are claimed.
 - GitHub Pages deployment requires repository Pages workflow permissions.
 - GitHub Discussions requires repository Settings enablement.
+- Current GITHUB_TOKEN returned 403 for repository settings and workflow dispatch.
+- Exact Stage 12 Windows EXE workflow was not dispatched.
+- `pip-audit` found 3 environment-package vulnerabilities; project audit
+  could not audit northbound-toolkit because it is not on PyPI.
+
+## Final validation snapshot
+
+- GitHub Python CI run 53034764022 exact commit 1f7a7bd: success.
+- 6 jobs: Linux/Windows Python 3.10/3.11/3.12.
+- Local legacy: 5 tests OK.
+- Local Stage 3: 479 tests OK, skipped=3.
+- Demo expected output: 4 files OK.
+- pip check: no broken requirements.
+- current Python 3.14 compile/package: OK.
+- benchmark: 64 files, 4096 bytes/file, 3 repeats, 4 workers.
+- Windows EXE exact branch: blocked by 403 token.
+- Pages/Discussions: manual owner settings required.
 
 ## Final report rule
 

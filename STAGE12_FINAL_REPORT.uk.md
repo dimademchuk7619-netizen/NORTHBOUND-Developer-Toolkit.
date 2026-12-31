@@ -1,0 +1,166 @@
+# NORTHBOUND Stage 12 — фінальний звіт
+
+Дата перевірки: 2026-12-31 UTC
+
+## Підсумок
+
+Stage 12 підготував RC8 для професійного публічного запуску без створення
+штучної активності GitHub і без вигаданих статистик. Виконані зміни:
+
+- оновлено README, Quick Start, installation guide;
+- додано IDE/GUI/FAQ/feedback/public-launch документацію;
+- CLI/Unreal/Blender довідники перевірено й виправлено;
+- створено безпечний reproducible demo runner і committed expected JSON;
+- виправлено застаріле посилання на неіснуючу команду `inventory`;
+- створено GitHub Pages продуктову сторінку та deploy workflow;
+- підготовлено GitHub Discussion templates;
+- створено/оновлено `DEVELOPMENT_CHECKPOINT.md`;
+- підготовлено issue/feedback/discussion/public-launch матеріали;
+- додано launch caveats: RC8 не stable, real Unreal/Blender pending,
+  PyPI requires separate permission.
+
+## Baseline і branch
+
+- repository: `dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit.`
+- branch: `feature/stage12-public-launch`
+- RC8 tag/release: `v1.0.0rc8`
+- RC8 target commit: `74d9711ac15bf0bb05d7d5ca8f7fcceea8b585de`
+- CI exact commit: `1f7a7bdb3fbfa0ddbc78829b73fbf3c02338ce0a`
+- GitHub CI run: `53034764022`
+- CI URL:
+  https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./actions/runs/53034764022
+
+## Коміти Stage 12
+
+- `ba29f75` — public documentation and launch guidance
+- `f254c70` — reproducible demo and corrected CLI docs
+- `81039f7` — GitHub Pages/community/recovery checkpoint
+- `1f7a7bd` — checkpoint update with Pages commit
+
+Після цього коміту створюється фінальний report/checkpoint commit; exact
+current commit визначається через `git rev-parse HEAD`.
+
+## Реальна перевірка
+
+### GitHub Actions
+
+Push-trigger `Python tests` для exact commit `1f7a7bd` завершився success:
+
+- test (3.10): success
+- test (3.11): success
+- test (3.12): success
+- test-windows (3.10): success
+- test-windows (3.11): success
+- test-windows (3.12): success
+
+У test (3.10) був warning про timeout PyPI retry, але job завершився success.
+
+### Локальні тести
+
+- legacy suite: 5 tests, OK
+- Stage 3 suite: 479 tests, OK, skipped=3
+- demo `python demo_project/run_demo.py --check`: 4 expected JSON files OK
+- `python -m pip check`: no broken requirements
+- current Python 3.14 compileall: OK
+- current package install: `nbtk 1.0.0rc8`
+- supported CI matrix: Python 3.10/3.11/3.12 on Linux and Windows
+
+### Безпека
+
+- `pip check`: no broken requirements.
+- `pip-audit`: 3 known vulnerabilities in environment packages:
+  bleach 6.4.0, soupsieve 3.0.4, tornado 6.6.
+- `northbound-toolkit` не було знайдено на PyPI для audit; `pip-audit`
+  пропустив його з причиною dependency not found on PyPI.
+- Project dependency manifest is limited to conditional `tomli>=2` for Python
+  <3.11. The environment vulnerabilities are not evidence that NORTHBOUND
+  directly depends on bleach/soupsieve/tornado.
+- Existing security/dependency audits remain the primary project evidence.
+- External AI, terminal and path/symlink boundaries retain documented
+  limitations.
+
+### Продуктивність
+
+Reproducible local benchmark, 64 files × 4096 bytes, 3 repeats, 4 workers:
+
+- parallel scan average: 0.009262 seconds
+- parallel scan minimum: 0.008426 seconds
+- SHA-256 average: 0.002461 seconds
+- SHA-256 minimum: 0.002134 seconds
+
+Це локальний sample поточного environment. Не робити cross-machine claim.
+
+## Обмеження та ручні дії власника
+
+### GitHub Discussions
+
+Discussion templates підготовлено. Поточний GITHUB_TOKEN повернув 403 для
+repository settings update, тому `has_discussions` залишився false.
+Власник має увімкнути Discussions у Settings → General → Features.
+
+### GitHub Pages
+
+Product page `docs/index.html`, `.nojekyll` і workflow
+`.github/workflows/pages.yml` створено. GitHub Pages API повернув 404
+(not configured), а POST build_type=workflow повернув 403 integration.
+`gh workflow run pages.yml --ref feature/...` повернув workflow not found on
+default branch, бо workflow file наразі тільки на feature branch.
+
+Власник має:
+
+1. увімкнути Pages → Source: GitHub Actions;
+2. додати workflow до default branch через merge/PR;
+3. запустити Deploy GitHub Pages workflow;
+4. перевірити URL і links.
+
+Не можна автоматично деплойнути Pages із поточного integration token.
+
+### Windows EXE
+
+`gh workflow run windows-exe.yml --ref feature/...` повернув 403
+Resource not accessible by integration. Exact Stage 12 Windows EXE workflow
+не запущено через поточний token. Python CI Windows matrix success.
+
+### Unreal Engine / Blender
+
+Реальні Unreal Editor/Blender executables не були доступні. Stable 1.0.0
+не публікувати до реальної перевірки обох runtime.
+
+### PyPI
+
+Публікація на PyPI не виконана й не дозволена без окремого explicit permission.
+
+### Статистика
+
+Не заявлено користувачів, завантажень, stars, reviews або test results,
+яких не було фактично перевірено.
+
+## Launch readiness
+
+Готово для RC8 public launch preparation:
+
+- README/Quick Start/install/docs;
+- safe demo and expected output;
+- Pages product page source/workflow;
+- Discussion templates;
+- FAQ/feedback/issue links;
+- public launch caveats/materials;
+- recovery checkpoint;
+- exact branch CI Python matrix;
+- local tests/security/performance/demo.
+
+Не готово автоматично:
+
+- Pages deployment;
+- Discussions enablement;
+- exact Stage 12 Windows EXE dispatch;
+- stable 1.0.0;
+- PyPI publication;
+- real Unreal/Blender runtime verification.
+
+## Фінальний висновок
+
+Stage 12 завершено як професійна підготовка RC8 public launch. Основний
+код не змінювався; зміни стосувалися документації, demo, Pages/community
+підготовки й recovery. Повний Python CI exact commit success. Реальні
+Unreal/Blender runtime та стабільна 1.0.0 залишаються окремими gate.
