@@ -1,0 +1,14 @@
+{
+  "projects": [
+    "Demo.uproject"
+  ],
+  "asset_count": 0,
+  "asset_bytes": 0,
+  "directories": {
+    "Content": true,
+    "Config": true,
+    "Source": false,
+    "Plugins": false
+  },
+  "warnings": []
+}

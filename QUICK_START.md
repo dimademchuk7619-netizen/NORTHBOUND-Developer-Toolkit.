@@ -28,7 +28,7 @@ Windows/Linux troubleshooting and portable Windows EXE.
 
 ```sh
 nbtk health demo_project
-nbtk inventory demo_project
+nbtk audit demo_project
 nbtk duplicates demo_project
 nbtk advanced demo_project --profile MEDIUM
 ```

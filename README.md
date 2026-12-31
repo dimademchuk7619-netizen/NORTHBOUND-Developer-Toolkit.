@@ -40,7 +40,7 @@ portable Windows EXE and troubleshooting.
 
 ```sh
 nbtk health demo_project
-nbtk inventory demo_project
+nbtk audit demo_project
 nbtk duplicates demo_project
 nbtk advanced demo_project --profile MEDIUM
 nbtk dashboard demo_report.json -o demo.html
