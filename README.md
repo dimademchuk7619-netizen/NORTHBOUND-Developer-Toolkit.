@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./actions/workflows/tests.yml"><img src="https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./actions/workflows/tests.yml/badge.svg?branch=main" alt="CI"></a>
-  <a href="https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./releases"><img src="https://img.shields.io/badge/version-1.0.0rc2-blue.svg" alt="Version 1.0.0rc2"></a>
+  <a href="https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./releases"><img src="https://img.shields.io/badge/version-1.0.0rc3-blue.svg" alt="Version 1.0.0rc3"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12-3776ab.svg" alt="Python 3.10 to 3.12">
   <img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows-lightgrey.svg" alt="Linux and Windows">
@@ -14,7 +14,7 @@
 
 NORTHBOUND is an open-source, MIT-licensed toolkit for read-only project auditing, asset inventory, duplicate detection, texture budgeting, geometry/material/lighting analysis, safe backup and restore, BEFORE/AFTER comparison, and autonomous HTML dashboards.
 
-> **Release candidate:** Version 1.0.0rc2 is not a stable release. Real Unreal Engine and Blender runtime testing has not yet been performed.
+> **Release candidate:** Version 1.0.0rc3 is not a stable release. Real Unreal Engine and Blender runtime testing has not yet been performed.
 
 ## Installation
 
@@ -46,6 +46,12 @@ nbtk restore /path/to/backups/project-1 /path/to/restored
 nbtk compare before.json after.json
 nbtk dashboard health.json -o health.html
 nbtk export health.json --format csv -o health.csv
+nbtk advanced /path/to/Project --profile HIGH --workers 4 --memory-limit-mb 256
+nbtk geometry editor-report.json --polygon-budget 2500000
+nbtk materials editor-report.json
+nbtk lighting editor-report.json
+nbtk diff before.json after.json
+nbtk benchmark /path/to/Project --repeats 3
 ```
 
 All commands emit JSON to stdout. `--copy` copies the result or error to the clipboard when supported. `--log-file` writes structured JSON Lines events.

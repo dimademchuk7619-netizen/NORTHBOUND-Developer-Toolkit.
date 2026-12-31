@@ -14,6 +14,13 @@ Output is JSON on stdout. Exit codes: 0 success, 1 error, 2 failed verify, 130 i
 | Command | Purpose |
 |---|---|
 | `health ROOT` | Project health score, findings and recommendations |
+| `advanced ROOT [--profile PROFILE] [--workers N] [--max-files N] [--memory-limit-mb N] [--cache DIR]` | Advanced asset/dependency/unused/VRAM analysis |
+| `geometry REPORT [--polygon-budget N]` | Geometry/polygon report |
+| `materials REPORT` | Material report |
+| `lighting REPORT [--max-shadow-lights N]` | Lighting report |
+| `diff BEFORE AFTER` | Extended BEFORE/AFTER report |
+| `benchmark ROOT [--repeats N] [--workers N]` | Real local elapsed-time samples |
+| `gui-architecture` | Future desktop GUI backend contract |
 | `audit ROOT` | Read-only asset count and byte size |
 | `inventory ROOT` | Asset categories, extensions and byte totals |
 | `duplicates ROOT` | Byte-identical files; nothing is deleted |
