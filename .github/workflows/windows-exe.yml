@@ -6,29 +6,41 @@ permissions:
 jobs:
   build-exe:
     runs-on: windows-latest
-    defaults:
-      run:
-        working-directory: source
     steps:
-      - uses: actions/checkout@v5
-        with:
-          path: source
+      - name: Clone outside workspace
+        shell: pwsh
+        working-directory: ${{ runner.temp }}
+        run: |
+          git clone "https://github.com/$env:GITHUB_REPOSITORY.git" nb
+          if ($LASTEXITCODE) { exit 1 }
+          git -C nb fetch origin $env:GITHUB_SHA
+          if ($LASTEXITCODE) { exit 1 }
+          git -C nb checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE) { exit 1 }
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Install build dependencies
         shell: pwsh
+        working-directory: ${{ runner.temp }}/nb
         run: |
           python -m pip install --upgrade pip
+          if ($LASTEXITCODE) { exit 1 }
           python -m pip install pyinstaller
+          if ($LASTEXITCODE) { exit 1 }
           python -m pip install .
+          if ($LASTEXITCODE) { exit 1 }
       - name: Build Windows EXE
         shell: pwsh
+        working-directory: ${{ runner.temp }}/nb
         run: |
           pyinstaller --clean --noconfirm gui.spec
+          if ($LASTEXITCODE) { exit 1 }
           pyinstaller --clean --noconfirm cli.spec
+          if ($LASTEXITCODE) { exit 1 }
       - name: Smoke test EXEs
         shell: pwsh
+        working-directory: ${{ runner.temp }}/nb
         run: |
           & dist/NORTHBOUND.exe --smoke
           if ($LASTEXITCODE) { exit 1 }
@@ -36,6 +48,7 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
       - name: Create portable ZIP
         shell: pwsh
+        working-directory: ${{ runner.temp }}/nb
         run: |
           New-Item -ItemType Directory -Force dist/portable | Out-Null
           Copy-Item dist/NORTHBOUND.exe dist/portable/
@@ -51,6 +64,6 @@ jobs:
         with:
           name: NORTHBOUND-Windows-EXE
           path: |
-            source/dist/NORTHBOUND.exe
-            source/dist/nbtk.exe
-            source/dist/NORTHBOUND-Portable.zip
+            ${{ runner.temp }}/nb/dist/NORTHBOUND.exe
+            ${{ runner.temp }}/nb/dist/nbtk.exe
+            ${{ runner.temp }}/nb/dist/NORTHBOUND-Portable.zip
