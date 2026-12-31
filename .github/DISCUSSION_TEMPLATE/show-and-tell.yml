@@ -1,0 +1,14 @@
+title: "[Show and tell] "
+body:
+  - type: textarea
+    id: demonstration
+    attributes:
+      label: Demonstration
+      description: Describe the safe demo/workflow and include only non-sensitive files.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Result
+      description: State the exact command/output and any limitations.

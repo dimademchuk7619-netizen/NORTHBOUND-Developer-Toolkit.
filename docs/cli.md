@@ -35,6 +35,9 @@ Output is JSON on stdout. Exit codes: 0 success, 1 error, 2 failed verify, 130 i
 | `verify BACKUP` | Missing, corrupted, linked or unlisted files |
 | `restore BACKUP DEST` | Verify and restore into a new destination |
 
+Use `nbtk --help` and `nbtk <command> --help` for the exact options in the
+installed version. The table summarizes RC8 commands.
+
 ## TOML configuration
 
 ```toml
