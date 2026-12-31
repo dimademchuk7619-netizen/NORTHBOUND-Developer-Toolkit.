@@ -20,6 +20,12 @@ analysis, safe backup/restore, BEFORE/AFTER comparison and offline HTML reports.
 - Explicit-directory plugin API.
 - Windows EXE build preparation.
 - English/Ukrainian documentation.
+- 8-provider adapter surface with explicit mock/real test separation.
+- 20 specialized agent roles with model assignment and controlled handoff.
+- Professional Tkinter IDE with tabs, search, Git/diff, themes, session
+  checkpoints and restart restore.
+- Security/dependency audit reports and terminal shell hardening.
+- Batched incremental project indexing.
 
 ## Real-world use
 
@@ -31,6 +37,9 @@ offline reports. It does not replace engine profiling or real runtime testing.
 
 - Real Unreal Engine runtime testing has not been performed.
 - Real Blender runtime testing has not been performed.
+- Real paid AI provider tests require explicit permission and credentials.
+- Real editor/GUI display validation may be unavailable on a host.
+- i5-13420H / Intel UHD / 16 GB target hardware is unverified.
 - No user/download/star/review statistics are claimed.
 - No engine performance claim is made.
 - Potential-unused and VRAM values are heuristics.

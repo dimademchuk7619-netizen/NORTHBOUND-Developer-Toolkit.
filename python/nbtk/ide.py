@@ -31,6 +31,24 @@ KEYWORDS = {
            "typedef typename union unsigned using virtual void volatile while",
 }
 
+UNSAFE_TERMINAL_PATTERNS = (
+    r"(^|[;&|]\s*)(rm\s+-rf\s+(/|~|\$HOME|/home|/workspaces))",
+    r"(^|[;&|]\s*)(sudo\s+rm\s+-rf)",
+    r"(^|[;&|]\s*)(del\s+/[fsq].*[a-z]:\\)",
+    r"(^|[;&|]\s*)(format\s+[a-z]:)",
+    r"(^|[;&|]\s*)(mkfs)",
+    r"(^|[;&|]\s*)(shutdown|reboot|diskpart)",
+    r"(^|[;&|]\s*)(reg\s+delete)",
+    r"(curl|wget)\s+[^|]*\|\s*(sh|bash|zsh|powershell|pwsh)",
+    r"(powershell|pwsh).*(-enc|-encodedcommand)",
+    r"(bash|sh|zsh)\s+-c",
+)
+
+
+def unsafe_terminal_command(command: str) -> bool:
+    lower = command.lower()
+    return any(re.search(pattern, lower, re.IGNORECASE) for pattern in UNSAFE_TERMINAL_PATTERNS)
+
 
 class ProfessionalIde:
     def __init__(self, parent, root, project_var, status_var=None):
@@ -56,6 +74,7 @@ class ProfessionalIde:
         self._apply_theme()
         self.theme.trace_add("write", lambda *_args: self._apply_theme())
         self._autosave_loop()
+        self._restore_last_session()
 
     def _build(self):
         top = ttk.Frame(self.parent)
@@ -301,6 +320,7 @@ class ProfessionalIde:
         if path:
             self.project.set(path)
             self.load_workspace_settings()
+            self.load_session_state()
             self.refresh_explorer()
             self.refresh_git()
 
@@ -563,13 +583,17 @@ class ProfessionalIde:
         project = self.project.get()
         if not command or not project:
             return
+        if unsafe_terminal_command(command):
+            messagebox.showerror("NORTHBOUND", "Unsafe terminal command blocked")
+            return
         if not messagebox.askyesno("NORTHBOUND", f"Run this command in project folder?\n\n{command}"):
             return
         self.terminal.insert(END, f"\n$ {command}\n")
 
         def worker():
             try:
-                proc = subprocess.Popen(command, cwd=project, shell=True,
+                argv = shlex.split(command, posix=os.name != "nt")
+                proc = subprocess.Popen(argv, cwd=project, shell=False,
                                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                         text=True)
                 assert proc.stdout
@@ -596,6 +620,9 @@ class ProfessionalIde:
             conn.execute("CREATE TABLE IF NOT EXISTS memory(key TEXT PRIMARY KEY,value TEXT)")
             count = 0
             seen = set()
+            existing = {row[0]: (row[1], row[2])
+                        for row in conn.execute("SELECT path,mtime,size FROM project_index")}
+            changed = []
             try:
                 for path in self._iter_project_files(project):
                     if self.cancel.is_set():
@@ -607,17 +634,17 @@ class ProfessionalIde:
                         if stat.st_size > 5_000_000:
                             conn.execute("DELETE FROM project_index WHERE path=?", (rel,))
                             continue
-                        row = conn.execute("SELECT mtime,size FROM project_index WHERE path=?", (rel,))
-                        old = row.fetchone()
+                        old = existing.get(rel)
                         if old != (stat.st_mtime, stat.st_size):
-                            conn.execute("INSERT OR REPLACE INTO project_index(path,mtime,size) VALUES(?,?,?)",
-                                         (rel, stat.st_mtime, stat.st_size))
+                            changed.append((rel, stat.st_mtime, stat.st_size))
                         count += 1
                     except OSError:
                         continue
-                existing = {row[0] for row in conn.execute("SELECT path FROM project_index")}
+                conn.executemany("INSERT OR REPLACE INTO project_index(path,mtime,size) VALUES(?,?,?)",
+                                 changed)
+                existing_paths = set(existing)
                 conn.executemany("DELETE FROM project_index WHERE path=?",
-                                 ((path,) for path in existing - seen))
+                                 ((path,) for path in existing_paths - seen))
                 conn.commit()
                 self.root.after(0, lambda: self.progress.set(f"Indexed {count} files"))
             except Exception as exc:
@@ -667,6 +694,101 @@ class ProfessionalIde:
             self.ai_chat.delete("1.0", END)
             self.ai_chat.insert(END, data.get("chat", ""))
             self.agent_assignments = data.get("agents", {})
+
+    def _global_session_path(self) -> Path:
+        return Path.home() / ".northbound" / "session-state.json"
+
+    def _project_session_path(self, project: Path) -> Path:
+        return project / ".northbound" / "session-state.json"
+
+    def _write_json_atomic(self, path: Path, data: dict) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fd, temp_name = tempfile.mkstemp(prefix=path.name + ".", suffix=".tmp",
+                                         dir=path.parent)
+        os.close(fd)
+        temp = Path(temp_name)
+        temp.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        try:
+            temp.chmod(0o600)
+        except OSError:
+            pass
+        temp.replace(path)
+
+    def _checkpoint_session(self) -> None:
+        project_text = self.project.get().strip()
+        if not project_text:
+            return
+        project = Path(project_text).resolve()
+        if not project.is_dir():
+            return
+        tabs = []
+        for tab in self.tabs.tabs():
+            data = self.tab_data.get(tab)
+            if not data:
+                continue
+            tabs.append({
+                "path": data["path"],
+                "text": data["editor"].get("1.0", END),
+                "dirty": data["dirty"],
+            })
+        current = self.tabs.select()
+        state = {"project": str(project), "tabs": tabs,
+                 "current": self.tabs.index(current) if current else 0}
+        def write_checkpoint():
+            self._write_json_atomic(self._project_session_path(project), state)
+            self._write_json_atomic(self._global_session_path(), {"project": str(project)})
+        threading.Thread(target=write_checkpoint, daemon=True).start()
+
+    def _restore_session(self, project: Path) -> None:
+        path = self._project_session_path(project)
+        if not path.is_file():
+            return
+        try:
+            state = json.loads(path.read_text(encoding="utf-8"))
+            tabs = state.get("tabs", [])
+            if not isinstance(tabs, list):
+                return
+            for tab in self.tabs.tabs():
+                self.tabs.forget(tab)
+                self.tab_data.pop(tab, None)
+            for entry in tabs:
+                if not isinstance(entry, dict):
+                    continue
+                file_path = entry.get("path")
+                tab = self._new_tab(file_path)
+                data = self.tab_data[str(tab)]
+                data["editor"].delete("1.0", END)
+                data["editor"].insert(END, entry.get("text", ""))
+                data["dirty"] = bool(entry.get("dirty", False))
+                data["editor"].edit_modified(False)
+            if not self.tabs.tabs():
+                self._new_tab()
+            current = state.get("current", 0)
+            if isinstance(current, int) and 0 <= current < len(self.tabs.tabs()):
+                self.tabs.select(self.tabs.tabs()[current])
+        except (OSError, json.JSONDecodeError, TypeError, ValueError) as exc:
+            self.output.insert(END, f"Session restore error: {exc}\n")
+
+    def load_session_state(self) -> None:
+        project = Path(self.project.get()).resolve()
+        if project.is_dir():
+            self._restore_session(project)
+
+    def _restore_last_session(self) -> None:
+        path = self._global_session_path()
+        if not path.is_file():
+            return
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            project = Path(data.get("project", "")).resolve()
+            if project.is_dir():
+                self.project.set(str(project))
+                self.load_workspace_settings()
+                self.load_session_state()
+                self.refresh_explorer()
+                self.refresh_git()
+        except (OSError, json.JSONDecodeError, TypeError, ValueError):
+            return
 
     def refresh_models(self):
         try:
@@ -769,5 +891,6 @@ class ProfessionalIde:
             current = self._current()
             if current and current["dirty"] and current["path"]:
                 self.save_current()
+        self._checkpoint_session()
         self.root.after(3000, self._autosave_loop)
 

@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.0.0rc8 (unreleased)
+
+### Added
+- Stage 11 production validation and security audit.
+- Controlled 20-agent handoff with explicit confirmation and request/time/
+  iteration limits.
+- Atomic local session checkpoints and restart restore for unsaved editor
+  text, open tabs, dirty state and current tab.
+- Security and dependency audit reports.
+- Open-source support application materials.
+- Batched SQLite incremental indexing.
+
+### Changed
+- Gemini system messages now become top-level `systemInstruction`.
+- Hosted Ollama API keys now use Authorization Bearer.
+- Anthropic API version header updated to `2026-10-21`.
+- Integrated terminal uses `shell=False` with `shlex.split` and unsafe command
+  denylist.
+- Target version is 1.0.0rc8.
+
+### Not verified
+- Real paid AI provider calls without explicit permission/credentials.
+- Real Unreal Engine 5.8 / Blender 5.x editor runtime.
+- i5-13420H / Intel UHD / 16 GB hardware profile.
+- Windows/Linux Python 3.10/3.11 matrix and Windows runtime.
+
 ## 1.0.0rc7 (unreleased)
 
 ### Added

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "northbound-toolkit"
-version = "1.0.0rc7"
+version = "1.0.0rc8"
 description = "Read-only auditing and safe backup tools for Unreal Engine and Blender projects"
 readme = "README.md"
 requires-python = ">=3.10"

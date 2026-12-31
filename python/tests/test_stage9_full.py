@@ -53,6 +53,22 @@ class Stage9MockCases(unittest.TestCase):
         workflow=ControlledWorkflow("task")
         with self.assertRaises(PermissionError):
             workflow.apply(True)
+    def test_controlled_handoff_limits_and_confirmation(self):
+        workflow=ControlledWorkflow("task",WorkflowLimits(iterations=2,
+                                                          request_budget=1,
+                                                          time_minutes=5))
+        assignments={"Technical Director":"director-model",
+                     "Code Reviewer":"review-model"}
+        with self.assertRaises(PermissionError):
+            workflow.handoff("Technical Director","Code Reviewer",assignments,False)
+        workflow.confirm()
+        handoff=workflow.handoff("Technical Director","Code Reviewer",assignments,True)
+        self.assertEqual(handoff["source_model"],"director-model")
+        self.assertEqual(handoff["target_model"],"review-model")
+        self.assertEqual(handoff["requests"],1)
+        with self.assertRaises(RuntimeError):
+            workflow.handoff("Technical Director","Code Reviewer",assignments,True)
+        self.assertEqual(workflow.report()["requests"],1)
     def test_unreal_domain(self): self.assertIn("UObject",domain_prompt("Unreal C++","task"))
     def test_blueprint_domain(self): self.assertIn("replication",domain_prompt("Blueprint","task"))
     def test_blender_domain(self): self.assertIn("bpy",domain_prompt("Blender Python","task"))
@@ -125,6 +141,41 @@ class Stage9MockCases(unittest.TestCase):
         data=b'{"choices":[{"message":{"content":"ok"}}]}'
         with patch("urllib.request.urlopen",return_value=Response(data)):
             self.assertEqual(chat("openrouter","m",[{"role":"user","content":"x"}],api_key_value="k"),"ok")
+
+    def test_gemini_system_instruction_payload(self):
+        captured={}
+        def fake(url,data,headers,timeout,cancel=None):
+            captured["payload"]=data
+            return b'{"candidates":[{"content":{"parts":[{"text":"ok"}]}}]}'
+        with patch("nbtk.ai._request",fake):
+            self.assertEqual(chat("gemini","m",[{"role":"system","content":"rules"},
+                                                {"role":"user","content":"x"}],
+                                  api_key_value="k"),"ok")
+        self.assertEqual(captured["payload"]["systemInstruction"],
+                         {"parts":[{"text":"rules"}]})
+        self.assertEqual(captured["payload"]["contents"],
+                         [{"role":"user","parts":[{"text":"x"}]}])
+
+    def test_ollama_hosted_key_authorization(self):
+        captured={}
+        def fake(url,data,headers,timeout,cancel=None):
+            captured["headers"]=headers
+            return b'{"message":{"content":"ok"}}'
+        with patch("nbtk.ai._request",fake):
+            self.assertEqual(chat("ollama","m",[{"role":"user","content":"x"}],
+                                  base_url="https://ollama.com/api",
+                                  api_key_value="k"),"ok")
+        self.assertEqual(captured["headers"]["Authorization"],"Bearer k")
+
+    def test_anthropic_current_version_header(self):
+        captured={}
+        def fake(url,data,headers,timeout,cancel=None):
+            captured["headers"]=headers
+            return b'{"content":[{"text":"ok"}]}'
+        with patch("nbtk.ai._request",fake):
+            self.assertEqual(chat("anthropic","m",[{"role":"user","content":"x"}],
+                                  api_key_value="k"),"ok")
+        self.assertEqual(captured["headers"]["anthropic-version"],"2026-10-21")
 
 
 def make_provider_test(provider):

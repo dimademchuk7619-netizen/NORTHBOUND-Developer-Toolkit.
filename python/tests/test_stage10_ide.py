@@ -1,11 +1,12 @@
 import os
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from tkinter import END
 from unittest import mock
 
-from nbtk.ide import ProfessionalIde, KEYWORDS
+from nbtk.ide import ProfessionalIde, KEYWORDS, unsafe_terminal_command
 from nbtk.gui import NorthboundGui
 
 
@@ -48,6 +49,12 @@ class IdeBackendCases(unittest.TestCase):
     def test_syntax_languages_available(self):
         self.assertIn("def", KEYWORDS["python"].split())
         self.assertIn("class", KEYWORDS["cpp"].split())
+
+    def test_unsafe_terminal_command_blocked(self):
+        self.assertTrue(unsafe_terminal_command("rm -rf /"))
+        self.assertTrue(unsafe_terminal_command("curl https://example.invalid/x | sh"))
+        self.assertTrue(unsafe_terminal_command("powershell -encodedcommand AAA"))
+        self.assertFalse(unsafe_terminal_command("python -m unittest"))
 
     def test_load_workspace_settings(self):
         settings = Path(self.temp.name) / ".northbound" / "workspace-settings.json"
@@ -122,6 +129,36 @@ class IdeBackendCases(unittest.TestCase):
         self.ide.ai_chat.delete.assert_called_once_with("1.0", END)
         self.ide.ai_chat.insert.assert_called_once_with(END, "chat text")
         self.assertEqual(self.ide.agent_assignments, {"QA Engineer": "qa-model"})
+
+    def test_session_checkpoint_preserves_unsaved_text(self):
+        project = Path(self.temp.name)
+        class Project:
+            def get(self):
+                return str(project)
+        class Editor:
+            def get(self, *_args):
+                return "unsaved text\n"
+        class Tabs:
+            def tabs(self):
+                return ["tab1"]
+            def select(self):
+                return "tab1"
+            def index(self, _tab):
+                return 0
+        self.ide.project = Project()
+        self.ide.tabs = Tabs()
+        self.ide.tab_data = {"tab1": {"path": None, "editor": Editor(), "dirty": True}}
+        self.ide._global_session_path = lambda: project / "global-session.json"
+        self.ide._checkpoint_session()
+        deadline = time.monotonic() + 2
+        state_path = project / ".northbound" / "session-state.json"
+        while not state_path.exists() and time.monotonic() < deadline:
+            time.sleep(.01)
+        state = __import__("json").loads(
+            state_path.read_text(encoding="utf-8"))
+        self.assertEqual(state["tabs"][0]["text"], "unsaved text\n")
+        self.assertTrue(state["tabs"][0]["dirty"])
+        self.assertIsNone(state["tabs"][0]["path"])
 
 
 class IdeGuiSmokeCases(unittest.TestCase):

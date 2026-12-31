@@ -90,7 +90,7 @@ def list_models(provider: str, base_url: str="", api_key_value: str="",
     headers={"Accept":"application/json"}
     url=base+spec.models_url
     if provider=="anthropic":
-        headers.update({"x-api-key":key,"anthropic-version":"2023-06-01"})
+        headers.update({"x-api-key":key,"anthropic-version":"2026-10-21"})
     elif provider=="gemini":
         url+="?key="+urllib.parse.quote(key)
     else:
@@ -112,10 +112,13 @@ def _payload(provider: str, model: str, messages: list[dict[str,str]],
                              "stream":stream,"max_tokens":4096,"temperature":temperature}
     if provider=="gemini":
         suffix="streamGenerateContent" if stream else "generateContent"
+        system="\n\n".join(m["content"] for m in messages if m["role"]=="system")
         contents=[{"role":"user" if m["role"]!="assistant" else "model",
-                   "parts":[{"text":m["content"]}]} for m in messages]
-        return f"/models/{urllib.parse.quote(model,safe='')}:{suffix}", \
-               {"contents":contents,"generationConfig":{"temperature":temperature}}
+                   "parts":[{"text":m["content"]}]} for m in messages if m["role"]!="system"]
+        payload={"contents":contents,"generationConfig":{"temperature":temperature}}
+        if system:
+            payload["systemInstruction"]={"parts":[{"text":system}]}
+        return f"/models/{urllib.parse.quote(model,safe='')}:{suffix}",payload
     return "/chat/completions",{"model":model,"messages":messages,"stream":stream,
                                  "temperature":temperature}
 
@@ -130,10 +133,12 @@ def chat(provider: str, model: str, messages: list[dict[str,str]], stream: bool=
     url=base+path
     headers={"Content-Type":"application/json"}
     if provider=="anthropic":
-        headers.update({"x-api-key":key,"anthropic-version":"2023-06-01"})
+        headers.update({"x-api-key":key,"anthropic-version":"2026-10-21"})
     elif provider=="gemini":
         url+=("&" if "?" in url else "?")+"key="+urllib.parse.quote(key)
         if stream: url+="&alt=sse"
+    elif provider=="ollama" and key:
+        headers["Authorization"]="Bearer "+key
     elif provider!="ollama" and key:
         headers["Authorization"]="Bearer "+key
     if stream:

@@ -5,6 +5,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
+from .agents import agent_roles
+
 STAGES=("PLAN","CODE","CHECK","FIX")
 PROMPTS={
 "PLAN":"Create a bounded implementation plan. Identify files, risks and validation.",
@@ -76,6 +78,31 @@ class ControlledWorkflow:
 
     def confirm(self) -> None:
         self.confirmed = True
+
+    def handoff(self, source_role: str, target_role: str,
+                assignments: dict[str, str], confirmed: bool) -> dict[str, Any]:
+        """Transfer a task to another specialized role under the workflow limits."""
+        if not confirmed or not self.confirmed:
+            raise PermissionError("Explicit confirmation required for agent handoff")
+        roles = agent_roles()
+        if source_role not in roles or target_role not in roles:
+            raise ValueError("Unknown specialized agent role")
+        source_model = assignments.get(source_role, "").strip()
+        target_model = assignments.get(target_role, "").strip()
+        if not source_model or not target_model:
+            raise ValueError("Both source and target roles require model assignments")
+        self.request()
+        entry = {
+            "source_role": source_role,
+            "source_model": source_model,
+            "target_role": target_role,
+            "target_model": target_model,
+            "task": self.task,
+            "requests": self.requests,
+        }
+        self.history.append({"step": "HANDOFF", "iteration": self.iteration,
+                             "result": entry})
+        return entry
 
     def backup(self, confirmed: bool) -> None:
         if not confirmed or not self.confirmed:
