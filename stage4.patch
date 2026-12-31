@@ -1,0 +1,1801 @@
+diff --git a/.github/ISSUE_TEMPLATE/bug_report.md b/.github/ISSUE_TEMPLATE/bug_report.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..726ff3ea3d89cae91d29273e989cc3618790c47c
+--- /dev/null
++++ b/.github/ISSUE_TEMPLATE/bug_report.md
+@@ -0,0 +1,11 @@
++---
++name: Bug report
++about: Something does not work as described
++---
++**Toolkit version, OS, Python version:**
++
++**Command and full output:**
++
++**Expected behavior:**
++
++Remove private paths and project names before posting.
+diff --git a/.github/ISSUE_TEMPLATE/feature_request.md b/.github/ISSUE_TEMPLATE/feature_request.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..8f8f27c430aa105abe9291d3b10b200a71343cf0
+--- /dev/null
++++ b/.github/ISSUE_TEMPLATE/feature_request.md
+@@ -0,0 +1,7 @@
++---
++name: Feature request
++about: Suggest an improvement
++---
++**Problem you are trying to solve:**
++
++**Proposed behavior:**
+diff --git a/.github/PULL_REQUEST_TEMPLATE.md b/.github/PULL_REQUEST_TEMPLATE.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..9ee4b44a0f62bb75e93decd97c0a7a37cb5f964f
+--- /dev/null
++++ b/.github/PULL_REQUEST_TEMPLATE.md
+@@ -0,0 +1,7 @@
++## Change
++
++## Verification
++- [ ] Both test suites pass
++- [ ] Docs and CHANGELOG updated
++- [ ] User projects are not modified
++- Tested in real Unreal Engine or Blender: yes / no
+diff --git a/.github/workflows/tests.yml b/.github/workflows/tests.yml
+index 14988903a6b5f1ce94db3faa72567c174c3003b2..49ee539a56edf2804ec4d05910ac73ccc801fbc5 100644
+--- a/.github/workflows/tests.yml
++++ b/.github/workflows/tests.yml
+@@ -8,7 +8,7 @@ jobs:
+     strategy:
+       fail-fast: false
+       matrix:
+-        python-version: ['3.10', '3.12']
++        python-version: ['3.10', '3.11', '3.12']
+     steps:
+       - uses: actions/checkout@v5
+         with:
+@@ -22,12 +22,18 @@ jobs:
+       - name: Stage 3 tests
+         working-directory: source/python
+         run: python -m unittest discover -s tests -v
++      - name: Install package and smoke test
++        working-directory: source
++        run: |
++          python -m pip install .
++          cd "$RUNNER_TEMP"
++          nbtk --version
+   test-windows:
+     runs-on: windows-latest
+     strategy:
+       fail-fast: false
+       matrix:
+-        python-version: ['3.10', '3.12']
++        python-version: ['3.10', '3.11', '3.12']
+     steps:
+       - name: Clone outside workspace
+         shell: pwsh
+@@ -50,3 +56,14 @@ jobs:
+         shell: pwsh
+         working-directory: ${{ runner.temp }}/nb/python
+         run: python -m unittest discover -s tests -v
++      - name: Install package and smoke test
++        shell: pwsh
++        working-directory: ${{ runner.temp }}/nb
++        run: |
++          python -m pip install .
++          if ($LASTEXITCODE) { exit 1 }
++          Set-Location $env:RUNNER_TEMP
++          nbtk --version
++          if ($LASTEXITCODE) { exit 1 }
++          & "$env:RUNNER_TEMP/nb/scripts/nbtk.ps1" --version
++          if ($LASTEXITCODE) { exit 1 }
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..c7656d0c2421456bef3b9c839865f5a10d6637e8
+--- /dev/null
++++ b/CHANGELOG.md
+@@ -0,0 +1,20 @@
++# Changelog
++
++## 1.0.0rc1 (unreleased)
++
++### Added
++- CLI: audit, duplicates, textures, analyze, backup, verify, restore, dashboard, --copy.
++- Texture budget estimate; material, lighting and geometry analysis with recommendations.
++- Launchers, clipboard support, Python 3.11 CI, install smoke tests.
++
++### Fixed
++- Backup could succeed for names that restore then rejected.
++- Backup could silently skip folders it was not allowed to read.
++- Interrupted backup or restore could leave a partial destination.
++- Empty folders were lost.
++- Compare ignored lists and added or removed keys.
++- Malformed `.uproject` module entries caused a traceback.
++
++### Changed
++- Packaging moved from `python/pyproject.toml` to the repository root: use `pip install .`.
++- Manifest stays at version 1 with optional new keys.
+diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..ca529547dafc86657653fe97d60aa7ba47f64e72
+--- /dev/null
++++ b/CONTRIBUTING.md
+@@ -0,0 +1,8 @@
++# Contributing
++
++1. Branch from `main`; open a pull request.
++2. Run both test commands from the README.
++3. Add a test for each behavior change. Say clearly when a test uses stand-in objects
++   instead of Unreal or Blender.
++4. No paid or new runtime dependencies without discussion.
++5. Audit tools must stay read-only toward user projects.
+diff --git a/MANIFEST.in b/MANIFEST.in
+new file mode 100644
+index 0000000000000000000000000000000000000000..d8561c5d2d5617d3a2a8e5944174fff45e63ebf6
+--- /dev/null
++++ b/MANIFEST.in
+@@ -0,0 +1,8 @@
++graft python/tests
++graft tests
++graft unreal
++graft blender
++graft docs
++graft scripts
++include *.md LICENSE
++global-exclude *.py[cod]
+diff --git a/README.md b/README.md
+index ea85a8c81416c4767415fa481f3bf8f2ae5a8ce3..bad1d3cfe989d0bd807bb2f2dec3b2d09be019a0 100644
+--- a/README.md
++++ b/README.md
+@@ -1,21 +1,35 @@
+ # NORTHBOUND-Developer-Toolkit.
+-Open-source developer toolkit for Unreal Engine, Blender, game asset auditing, optimization and production automation.
+ 
+-## Quick start
+-Requires Python 3.10+.
++Open-source (MIT) auditing and safe backup tools for Unreal Engine and Blender projects.
++Version 1.0.0rc1, a release candidate. Python 3.10+, no third-party runtime dependencies.
+ 
++## Install
+ ```sh
+-python -m northbound_toolkit.audit /path/to/project
+-python -m unittest discover -s tests
++python -m pip install .
++nbtk --version
+ ```
++Without installing: `scripts/nbtk.sh ...` (Linux) or `.\scripts\nbtk.ps1 ...` (Windows).
++The launchers copy each result or error to the clipboard. This replaces the clipboard content;
++set `NBTK_NO_COPY=1` to turn it off.
+ 
+-The audit counts Unreal assets and maps and reports their combined size. It is read-only and does not require Unreal Editor. Binary asset inspection and Blender integration are not yet supported.
+-
+-## Duplicate analysis
++## Use
+ ```sh
+-python -m northbound_toolkit.duplicates /path/to/project/Content
++nbtk health /path/to/Project > health.json
++nbtk dashboard health.json -o health.html
++nbtk backup /path/to/Project /backups/project-1
++nbtk verify /backups/project-1
++nbtk restore /backups/project-1 /tmp/restored
+ ```
+-Identifies byte-identical files using SHA-256. No files are deleted. Identical bytes do not necessarily imply interchangeable Unreal assets.
++See [CLI reference](docs/cli.md) and [examples](docs/examples.md).
++
++## What it does not do
++- It does not parse binary `.uasset` or `.umap` files.
++- Level, material and lighting analysis needs a report exported inside Unreal or Blender.
++- Editor scripts have not been verified in a real Unreal Engine or Blender runtime.
++- The health score and texture estimate are heuristics, not performance measurements.
+ 
+-## Development status
+-The Stage 3 RC development archive passed 30 local Linux unit tests. That archive is not yet synchronized with this repository. The modules currently published here are earlier prototypes. Real Unreal Editor, Blender and Windows validation remains pending. No production-readiness guarantee is made.
++## Tests
++```sh
++python -m unittest discover -s tests
++cd python && python -m unittest discover -s tests
++```
+diff --git a/RELEASE_NOTES.md b/RELEASE_NOTES.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..1408149e15b8c76f2fc5c0c216a5fd9638185053
+--- /dev/null
++++ b/RELEASE_NOTES.md
+@@ -0,0 +1,9 @@
++# 1.0.0rc1 release candidate
++
++Safer Backup & Restore and a unified `nbtk` command. See CHANGELOG.md.
++
++Upgrade: install from the repository root with `python -m pip install .`
++(`pip install ./python` no longer works).
++
++Not verified: real Unreal Engine, real Blender, the graphical clipboard on any system.
++Do not tag an official release before CI passes on all six jobs.
+diff --git a/SECURITY.md b/SECURITY.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..eccb44fdb21d7afd34a2bdc213687bff95f3adaf
+--- /dev/null
++++ b/SECURITY.md
+@@ -0,0 +1,8 @@
++# Security
++
++Supported: the latest 1.0.x release candidate.
++
++Report vulnerabilities through GitHub private vulnerability reporting (Security tab) if it is
++enabled. If it is not, open an issue asking for a private contact, without exploit details.
++
++Treat backups, `.blend` files and Unreal projects from others as untrusted input.
+diff --git a/blender/scene_audit.py b/blender/scene_audit.py
+index add03cf8bb8e664ee8f3dd89f538ba06b8b0f304..d88ec576ba22c4f1ca7fac15616bcd88c8ae2ef4 100644
+--- a/blender/scene_audit.py
++++ b/blender/scene_audit.py
+@@ -1,6 +1,33 @@
+ """Run in Blender: blender -b scene.blend -P blender/scene_audit.py"""
+ import json
+-import bpy
++from collections import Counter
++
++try:
++    import bpy
++except ImportError:  # allows the pure geometry math to be unit tested
++    bpy = None
++
++
++def mesh_metrics(mesh):
++    """Topology counts for base mesh data (modifiers are not evaluated)."""
++    edge_faces = Counter()
++    for polygon in mesh.polygons:
++        edge_faces.update(tuple(sorted(key)) for key in polygon.edge_keys)
++    used = {index for edge in mesh.edges for index in edge.vertices}
++    return {
++        "non_manifold_edges": sum(1 for n in edge_faces.values() if n > 2),
++        "open_edges": sum(1 for n in edge_faces.values() if n == 1),
++        "loose_vertices": len(mesh.vertices) - len(used),
++        "degenerate_faces": sum(1 for p in mesh.polygons if p.area <= 1e-12),
++        "ngons": sum(1 for p in mesh.polygons if len(p.vertices) > 4),
++        "uv_layers": len(mesh.uv_layers),
++    }
++
++
++def geometry(objects):
++    return [dict(mesh_metrics(o.data), name=o.name, material_slots=len(o.material_slots),
++                 unapplied_scale=any(abs(axis - 1.0) > 1e-5 for axis in o.scale))
++            for o in objects]
+ 
+ def audit_scene():
+     scene = bpy.context.scene
+@@ -14,6 +41,10 @@ def audit_scene():
+         "unique_meshes": len(unique_meshes),
+         "base_polygons_instanced": sum(len(o.data.polygons) for o in meshes),
+         "base_vertices_unique": sum(len(m.vertices) for m in unique_meshes.values()),
++        "geometry": geometry(meshes),
++        "lights": [{"name": o.name, "type": o.data.type, "energy": o.data.energy,
++                    "cast_shadows": bool(o.data.use_shadow)}
++                   for o in scene.objects if o.type == "LIGHT"],
+         "materials": len(bpy.data.materials),
+         "images": [{"name": i.name, "width": i.size[0], "height": i.size[1], "packed": bool(i.packed_file)} for i in bpy.data.images],
+     }
+diff --git a/docs/STAGE4_REPORT.uk.md b/docs/STAGE4_REPORT.uk.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..5be71931d65bb8984be3522ff2cc1ca36fe8a7b9
+--- /dev/null
++++ b/docs/STAGE4_REPORT.uk.md
+@@ -0,0 +1,33 @@
++# Звіт Stage 4
++
++## BEFORE / AFTER
++| Показник | dev3 | rc1 |
++|---|---|---|
++| Автотести (Linux, Python 3.12) | 22 | 72 |
++| Команди CLI | 2 | 10 |
++| Матриця CI | 4 завдання | 6 (ще не запускалась) |
++
++## Аудит і виправлення
++- Backup приймав імена, які Restore потім відхиляв (відтворено).
++- Compare ігнорував списки та додані чи вилучені ключі (відтворено).
++- Перерване копіювання залишало часткову теку; порожні теки губилися (за аналізом коду).
++- rglob міг мовчки пропустити недоступні теки (за аналізом коду).
++- Дубльований пошук однакових файлів об’єднано в `nbtk.assets`.
++- Модулі Backup, Restore не були доступні з CLI.
++
++## Не перевірено
++- Windows, Python 3.10 і 3.11 для нового коду; PowerShell launcher.
++- Unreal Engine 5.8 та Blender 5.x: тести геометрії використовують прості об’єкти-замінники.
++- Справжній буфер обміну.
++- Швидкодія на i5-13420H та великих проєктах.
++
++## Обмеження
++- Текстури: лише PNG, JPEG, TGA; `.uasset` не читається.
++- Оцінка пам’яті не враховує стиснення рушія.
++- Аналіз матеріалів і світла базовий.
++- SHA-256 не є підписом резервної копії.
++- Права доступу та час зміни файлів не відновлюються гарантовано.
++- Гілку, push і реліз не створено.
++
++## Зміна сумісності
++`pip install ./python` замінено на `pip install .`. Формат маніфесту залишився версії 1.
+diff --git a/docs/blender.md b/docs/blender.md
+index efc6c2e481e2afdcb6e1bd3237eab44da9fb7133..b1958c2a5555e47dac41f05b030600e6742ee288 100644
+--- a/docs/blender.md
++++ b/docs/blender.md
+@@ -6,6 +6,6 @@ Run with Blender installed:
+ blender -b scene.blend -P blender/scene_audit.py
+ ```
+ 
+-The report contains scene object counts, base mesh polygons, unique mesh vertices, materials and image dimensions. It does not save or modify the scene. Counts exclude evaluated modifiers and geometry nodes; image dimensions are not GPU memory estimates.
++The report contains geometry checks per object (non-manifold and open edges, loose vertices, zero-area faces, n-gons, UV layers, unapplied scale), lights, scene object counts, base mesh polygons, unique mesh vertices, materials and image dimensions. It does not save or modify the scene. Counts exclude evaluated modifiers and geometry nodes; image dimensions are not GPU memory estimates.
+ 
+ Status: initial implementation; runtime verification in Blender is pending. Use only trusted blend files and keep automatic script execution disabled.
+diff --git a/docs/cli.md b/docs/cli.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..d0d2df6ad5a3ee49a19bbb6b132d9230e24de3ff
+--- /dev/null
++++ b/docs/cli.md
+@@ -0,0 +1,25 @@
++# CLI reference
++
++`nbtk [--copy] <command>`. `--copy` goes before the command. Output is JSON on stdout.
++Exit codes: 0 success, 1 error, 2 invalid usage or failed `verify`, 130 interrupted.
++
++| Command | Purpose |
++|---|---|
++| `health ROOT` | Score, findings and recommendations for one `.uproject` folder |
++| `audit ROOT` | Asset count and size |
++| `duplicates ROOT` | Byte-identical files (nothing is deleted) |
++| `textures ROOT [--budget-mb 512] [--max-size 4096]` | PNG, JPEG, TGA estimate (RGBA8 with mips, before engine compression) |
++| `analyze REPORT` | Level or scene report (JSON or a log with NB_REPORT markers) |
++| `compare BEFORE AFTER` | Numeric changes, added and removed entries |
++| `dashboard REPORT -o FILE` | Offline HTML page; never overwrites |
++| `backup SOURCE DEST` | Copy with SHA-256 manifest; DEST must not exist |
++| `verify BACKUP` | Report missing, corrupted, linked or unlisted files |
++| `restore BACKUP DEST` | Verify, then restore into a new DEST |
++
++## Backup notes
++- Close the editor first. A file that changes while being copied aborts the backup.
++- Work is staged in `.NAME.partial-*` next to the destination. It is removed on errors and Ctrl+C.
++  After a power loss or a killed process, delete the leftover folder yourself.
++- Links, special files and names that cannot be restored on Windows are rejected.
++- SHA-256 detects corruption. It does not prove who created a backup, so restore only trusted ones.
++- The existence check and final rename are not one atomic step; do not run two jobs on one DEST.
+diff --git a/docs/examples.md b/docs/examples.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..0e2062aa61333a5cca7c63538452ccd5774a6859
+--- /dev/null
++++ b/docs/examples.md
+@@ -0,0 +1,19 @@
++# Examples
++
++BEFORE/AFTER:
++```sh
++nbtk health Project > before.json
++# make your changes
++nbtk health Project > after.json
++nbtk compare before.json after.json > diff.json
++nbtk dashboard diff.json -o diff.html
++```
++
++Blender scene (needs Blender):
++```sh
++blender -b scene.blend -P blender/scene_audit.py > scene.log
++nbtk analyze scene.log > scene.json
++```
++
++Unreal level: run `unreal/level_audit.py` in the editor (see [unreal-editor](unreal-editor.md)),
++save the logged report to `level.log`, then `nbtk analyze level.log`.
+diff --git a/docs/unreal-editor.md b/docs/unreal-editor.md
+index 9297e7ff6004101e197af9d25c38d521fbe57157..71d85c97799b4f1c1466efd1895737010295735a 100644
+--- a/docs/unreal-editor.md
++++ b/docs/unreal-editor.md
+@@ -6,6 +6,6 @@ Enable the Python Editor Script Plugin, open a trusted level, and execute the sc
+ exec(open(r"C:\\path\\to\\unreal\\level_audit.py", encoding="utf-8").read())
+ ```
+ 
+-The report covers loaded actors, static mesh component references, material slot usage, light components and components with missing meshes. On Windows it attempts to copy the JSON report using clip.exe. No scene changes are made.
++The report covers loaded actors, static mesh component references, material slot usage, light components and components with missing meshes. It also records shadow, intensity and mobility settings per light and the blend mode of used materials (null when unavailable). On Windows it attempts to copy the JSON report using clip.exe. No scene changes are made.
+ 
+ Limitations: unloaded World Partition cells are not included. Counts are not draw calls, triangle counts, GPU timings or lighting quality measurements. Instanced mesh components are counted as components, not individual instances. Unreal Engine 5.8 runtime and clipboard encoding remain unverified.
+diff --git a/northbound_toolkit/duplicates.py b/northbound_toolkit/duplicates.py
+index 10d9efb701a1b5daece29f72c60d56c6ee118638..37706cb81a52025859b6d6ed2e32f403654659d8 100644
+--- a/northbound_toolkit/duplicates.py
++++ b/northbound_toolkit/duplicates.py
+@@ -1,33 +1,15 @@
+ """Report byte-identical files without modifying them."""
+ import argparse
+-import hashlib
+ import json
+-from pathlib import Path
+-from collections import defaultdict
+ 
+-def find_duplicates(root):
+-    root = Path(root).resolve()
+-    if not root.is_dir():
+-        raise ValueError("Directory does not exist")
+-    sizes = defaultdict(list)
+-    for p in root.rglob("*"):
+-        if not p.is_symlink() and p.is_file():
+-            sizes[p.stat().st_size].append(p)
+-    result = []
+-    for size, paths in sorted(sizes.items()):
+-        if len(paths) < 2:
+-            continue
+-        hashes = defaultdict(list)
+-        for p in paths:
+-            digest = hashlib.sha256()
+-            with p.open("rb") as stream:
+-                for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+-                    digest.update(chunk)
+-            hashes[digest.hexdigest()].append(p.relative_to(root).as_posix())
+-        for sha, names in sorted(hashes.items()):
+-            if len(names) > 1:
+-                result.append({"sha256": sha, "bytes_per_file": size, "files": sorted(names)})
+-    return result
++try:
++    from nbtk.assets import find_duplicates
++except ImportError:  # source checkout without installation
++    import sys
++    from pathlib import Path
++    sys.path.append(str(Path(__file__).resolve().parents[1] / "python"))
++    from nbtk.assets import find_duplicates
++
+ 
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+@@ -35,5 +17,6 @@ def main():
+     args = parser.parse_args()
+     print(json.dumps(find_duplicates(args.directory), indent=2))
+ 
++
+ if __name__ == "__main__":
+     main()
+diff --git a/pyproject.toml b/pyproject.toml
+new file mode 100644
+index 0000000000000000000000000000000000000000..2d9e82876cc9575fa2852d5cbd477abdd9dc07ae
+--- /dev/null
++++ b/pyproject.toml
+@@ -0,0 +1,19 @@
++[build-system]
++requires = ["setuptools>=68"]
++build-backend = "setuptools.build_meta"
++
++[project]
++name = "northbound-toolkit"
++version = "1.0.0rc1"
++description = "Read-only auditing and safe backup tools for Unreal Engine and Blender projects"
++readme = "README.md"
++requires-python = ">=3.10"
++license = { text = "MIT" }
++dependencies = []
++
++[project.scripts]
++nbtk = "nbtk.cli:main"
++
++[tool.setuptools]
++packages = ["nbtk", "northbound_toolkit"]
++package-dir = { "nbtk" = "python/nbtk", "northbound_toolkit" = "northbound_toolkit" }
+diff --git a/python/nbtk/__init__.py b/python/nbtk/__init__.py
+index 6782bddc6e446ec9026dc723f06669fadf4f4953..51196f9fe6c1f14784389b0c5dc5a3db9c5ef30c 100644
+--- a/python/nbtk/__init__.py
++++ b/python/nbtk/__init__.py
+@@ -1,2 +1,2 @@
+ """NORTHBOUND Developer Toolkit: engine-independent core."""
+-__version__ = "1.0.0.dev3"
++__version__ = "1.0.0rc1"
+diff --git a/python/nbtk/analyze.py b/python/nbtk/analyze.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..1c135b7e655477c9b41e633e6cf6394c2b9b7d6b
+--- /dev/null
++++ b/python/nbtk/analyze.py
+@@ -0,0 +1,80 @@
++"""Turn Unreal level or Blender scene JSON reports into findings."""
++import json
++from pathlib import Path
++
++from .rules import finding
++
++ADVICE = {
++    "FILE_LARGE": "Review whether this large file needs to be this size.",
++    "MODULE_NO_BUILD_FILE": "Add the Build.cs file or remove the module from the .uproject.",
++    "NO_DEFAULT_ENGINE_INI": "Check that project settings were committed.",
++    "ENGINE_VERSION": "This toolkit targets Unreal Engine 5.8; verify compatibility.",
++    "NO_MAPS": "Confirm that the Content folder is complete.",
++    "DUPLICATE_PLUGIN": "Keep one entry per plugin in the .uproject.",
++    "TEXTURE_OVERSIZE": "Consider a smaller source or a lower maximum texture size.",
++    "TEXTURE_NPOT": "Power-of-two dimensions are usually safer for mips and streaming.",
++    "TEXTURE_BUDGET": "Reduce the largest textures first.",
++    "MISSING_MESH": "Assign a mesh or remove the empty component.",
++    "MATERIAL_SLOTS": "Merge material slots where the art direction allows.",
++    "MATERIAL_TRANSLUCENT": "Profile overdraw; translucency is often costly on integrated GPUs.",
++    "SHADOW_LIGHTS": "Disable shadows on minor lights, then profile.",
++    "MOVABLE_LIGHTS": "Use stationary or static lights where nothing moves.",
++    "NON_MANIFOLD": "Inspect edges shared by more than two faces.",
++    "OPEN_EDGES": "Check for holes if the mesh should be closed.",
++    "LOOSE_VERTICES": "Delete unconnected vertices.",
++    "DEGENERATE_FACES": "Dissolve zero-area faces.",
++    "NGONS": "Triangulate or clean n-gons before export if shading breaks.",
++    "NO_UV": "Unwrap the mesh before texturing or baking.",
++    "UNAPPLIED_SCALE": "Apply scale before export.",
++}
++
++
++def analyze(report, max_shadow_lights=4, max_material_slots=4):
++    if not isinstance(report, dict):
++        raise ValueError("Report must be a JSON object")
++    findings = []
++
++    def add(severity, code, subject, message):
++        findings.append(finding(severity, code, subject, message))
++
++    for name in report.get("missing_static_mesh_components", []):
++        add("error", "MISSING_MESH", name, "Static mesh component without a mesh")
++    for name, info in report.get("materials_detail", {}).items():
++        if "TRANSLUCENT" in str(info.get("blend_mode", "")).upper():
++            add("info", "MATERIAL_TRANSLUCENT", name, f"Used in {info.get('slots', 0)} slots")
++    lights = report.get("lights", [])
++    shadowed = sum(1 for light in lights if light.get("cast_shadows"))
++    if shadowed > max_shadow_lights:
++        add("warning", "SHADOW_LIGHTS", "level", f"{shadowed} shadow-casting lights")
++    movable = sum(1 for light in lights if "MOVABLE" in str(light.get("mobility", "")).upper())
++    if movable > max_shadow_lights:
++        add("info", "MOVABLE_LIGHTS", "level", f"{movable} movable lights")
++    for mesh in report.get("geometry", []):
++        name = mesh.get("name", "?")
++        for key, severity, code in (("non_manifold_edges", "warning", "NON_MANIFOLD"),
++                                    ("open_edges", "info", "OPEN_EDGES"),
++                                    ("loose_vertices", "warning", "LOOSE_VERTICES"),
++                                    ("degenerate_faces", "warning", "DEGENERATE_FACES"),
++                                    ("ngons", "info", "NGONS")):
++            if mesh.get(key):
++                add(severity, code, name, f"{mesh[key]} found")
++        if mesh.get("uv_layers") == 0:
++            add("warning", "NO_UV", name, "No UV layer")
++        if mesh.get("unapplied_scale"):
++            add("warning", "UNAPPLIED_SCALE", name, "Object scale is not 1,1,1")
++        if mesh.get("material_slots", 0) > max_material_slots:
++            add("info", "MATERIAL_SLOTS", name, f"{mesh['material_slots']} slots")
++    return {"findings": findings, "recommendations": recommend(findings), "errors": []}
++
++
++def recommend(findings):
++    codes = sorted({f["code"] for f in findings if f.get("code") in ADVICE})
++    return [{"code": code, "advice": ADVICE[code]} for code in codes]
++
++
++def analyze_file(path):
++    text = Path(path).read_text(encoding="utf-8-sig", errors="strict")
++    # Accept raw editor or Blender logs that contain the report markers.
++    if "NB_REPORT_BEGIN" in text:
++        text = text.split("NB_REPORT_BEGIN", 1)[1].split("NB_REPORT_END", 1)[0]
++    return analyze(json.loads(text))
+diff --git a/python/nbtk/assets.py b/python/nbtk/assets.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..3ab73b4baa441d0dc21a6d7129ebfa27b8a098a1
+--- /dev/null
++++ b/python/nbtk/assets.py
+@@ -0,0 +1,38 @@
++"""Asset inventory and byte-identical duplicate detection. Read-only."""
++import os
++from collections import defaultdict
++from pathlib import Path
++
++from .integrity import sha256_file
++from .scan import iter_files
++
++
++def find_duplicates(root, errors=None):
++    """Group identical files. Unreadable entries raise unless errors is a list."""
++    root = Path(root).resolve()
++    if not root.is_dir():
++        raise ValueError("Directory does not exist")
++    sizes = defaultdict(list)
++    for path in iter_files(root, excluded=frozenset(), errors=errors):
++        try:
++            sizes[os.stat(path).st_size].append(path)
++        except OSError as exc:
++            if errors is None:
++                raise
++            errors.append(str(exc))
++    result = []
++    for size, paths in sorted(sizes.items()):
++        if len(paths) < 2:
++            continue
++        hashes = defaultdict(list)
++        for path in paths:
++            try:
++                hashes[sha256_file(path)].append(path.relative_to(root).as_posix())
++            except OSError as exc:
++                if errors is None:
++                    raise
++                errors.append(str(exc))
++        for sha, names in sorted(hashes.items()):
++            if len(names) > 1:
++                result.append({"sha256": sha, "bytes_per_file": size, "files": sorted(names)})
++    return result
+diff --git a/python/nbtk/backup.py b/python/nbtk/backup.py
+index 37a4b9cd3f363de7e8c491a1e6380794acbc2f80..6b13b0b3ad14bf99cae729627b62c97f5060a555 100644
+--- a/python/nbtk/backup.py
++++ b/python/nbtk/backup.py
+@@ -1,35 +1,147 @@
+-"""Create a non-overwriting backup of a quiescent project."""
++"""Create and verify non-overwriting backups of a quiescent project."""
+ import json
++import os
+ import shutil
++import uuid
++from contextlib import contextmanager
++from datetime import datetime, timezone
+ from pathlib import Path
++
++from . import __version__
+ from .integrity import sha256_file
++from .paths import safe_parts
++
++MANIFEST = "manifest.json"
++VERSION = 1  # new keys are optional, so version 1 readers keep working
++
++
++def _walk_error(exc):
++    raise exc
++
++
++def walk_strict(root):
++    """Yield (path, is_dir); fail on links, special files and unreadable folders."""
++    for base, dirs, files in os.walk(root, onerror=_walk_error):
++        dirs.sort()
++        for name in dirs + sorted(files):
++            path = Path(base, name)
++            # The resolve() comparison also rejects Windows junctions.
++            if path.is_symlink() or path.resolve() != path:
++                raise ValueError(f"Symbolic links and junctions are not supported: {path}")
++            if path.is_dir():
++                yield path, True
++            elif path.is_file():
++                yield path, False
++            else:
++                raise ValueError(f"Unsupported file type: {path}")
++
++
++@contextmanager
++def staged_directory(destination):
++    """Build into a sibling temporary folder and publish it only on success."""
++    if destination.exists() or destination.is_symlink():
++        raise FileExistsError(f"Destination already exists: {destination}")
++    staging = destination.with_name(f".{destination.name}.partial-{uuid.uuid4().hex[:8]}")
++    staging.mkdir()
++    try:
++        yield staging
++        if destination.exists() or destination.is_symlink():
++            raise FileExistsError(f"Destination appeared during operation: {destination}")
++        os.rename(staging, destination)
++    finally:
++        if staging.exists():
++            shutil.rmtree(staging, ignore_errors=True)
++
++
++def copy_checked(source, target, digest):
++    """Copy to a new file and confirm the written bytes match the digest."""
++    target.parent.mkdir(parents=True, exist_ok=True)
++    with source.open("rb") as src, target.open("xb") as dst:
++        shutil.copyfileobj(src, dst, 1024 * 1024)
++    if sha256_file(target) != digest:
++        raise OSError(f"Integrity check failed after copying: {source}")
++
+ 
+ def backup(source, destination):
+     source = Path(source).resolve(strict=True)
+     destination = Path(destination).resolve()
+     if not source.is_dir() or destination.is_relative_to(source):
+         raise ValueError("Backup must be outside the source directory")
+-    destination.mkdir(parents=False, exist_ok=False)
+-    payload = destination / "files"
+-    payload.mkdir()
+-    entries = []
+-    for path in sorted(source.rglob("*")):
+-        if path.is_symlink():
+-            raise ValueError("Symbolic links are not supported")
+-        if path.is_dir():
+-            continue
+-        if not path.is_file():
+-            raise ValueError("Unsupported file type")
+-        relative = path.relative_to(source)
+-        target = payload / relative
+-        target.parent.mkdir(parents=True, exist_ok=True)
+-        before = sha256_file(path)
+-        with path.open("rb") as src, target.open("xb") as dst:
+-            shutil.copyfileobj(src, dst, 1024 * 1024)
+-        if sha256_file(target) != before or sha256_file(path) != before:
+-            raise OSError("File changed during backup: " + str(relative))
+-        entries.append({"path": relative.as_posix(), "sha256": before, "size": target.stat().st_size})
+-    manifest = {"version": 1, "files": entries}
+-    with (destination / "manifest.json").open("x", encoding="utf-8") as stream:
+-        json.dump(manifest, stream, indent=2)
++    entries, directories, seen = [], [], set()
++    with staged_directory(destination) as staging:
++        payload = staging / "files"
++        payload.mkdir()
++        for path, is_dir in walk_strict(source):
++            name = path.relative_to(source).as_posix()
++            safe_parts(name)  # never create a backup that cannot be restored
++            if name.casefold() in seen:
++                raise ValueError("Names differ only by case: " + name)
++            seen.add(name.casefold())
++            if is_dir:
++                directories.append(name)
++                (payload / name).mkdir(parents=True, exist_ok=True)
++                continue
++            digest = sha256_file(path)
++            copy_checked(path, payload / name, digest)
++            if sha256_file(path) != digest:
++                raise OSError("File changed during backup: " + name)
++            entries.append({"path": name, "sha256": digest, "size": (payload / name).stat().st_size})
++        manifest = {
++            "version": VERSION,
++            "tool_version": __version__,
++            "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
++            "files": entries,
++            "directories": directories,
++        }
++        with (staging / MANIFEST).open("x", encoding="utf-8") as stream:
++            json.dump(manifest, stream, indent=2)
++    return manifest
++
++
++def load_manifest(root):
++    """Read and validate the manifest structure (not the file contents)."""
++    manifest = json.loads((root / MANIFEST).read_text(encoding="utf-8"))
++    if not isinstance(manifest, dict) or type(manifest.get("version")) is not int:
++        raise ValueError("Invalid manifest")
++    if manifest["version"] != VERSION:
++        raise ValueError(f"Unsupported manifest version: {manifest['version']}")
++    files, directories = manifest.get("files"), manifest.get("directories", [])
++    if not isinstance(files, list) or not isinstance(directories, list):
++        raise ValueError("Invalid manifest: files and directories must be lists")
++    seen = set()
++    for entry in files:
++        if not (isinstance(entry, dict) and isinstance(entry.get("sha256"), str)
++                and type(entry.get("size")) is int):
++            raise ValueError("Invalid manifest entry")
++        safe_parts(entry.get("path"))
++        if entry["path"].casefold() in seen:
++            raise ValueError("Duplicate manifest path: " + entry["path"])
++        seen.add(entry["path"].casefold())
++    for name in directories:
++        safe_parts(name)
+     return manifest
++
++
++def verify(backup_dir):
++    """Check every file of a backup. Returns a report listing all problems."""
++    root = Path(backup_dir).resolve(strict=True)
++    manifest = load_manifest(root)
++    payload = root / "files"
++    if payload.is_symlink() or not payload.is_dir():
++        raise ValueError("Invalid backup: files folder is missing or is a link")
++    problems, listed = [], set()
++    for entry in manifest["files"]:
++        name = entry["path"]
++        listed.add(name)
++        path = payload / name
++        if path.resolve() != path:
++            problems.append({"path": name, "problem": "link"})
++        elif not path.is_file():
++            problems.append({"path": name, "problem": "missing"})
++        elif path.stat().st_size != entry["size"] or sha256_file(path) != entry["sha256"]:
++            problems.append({"path": name, "problem": "corrupted"})
++    for path, is_dir in walk_strict(payload):
++        name = path.relative_to(payload).as_posix()
++        if not is_dir and name not in listed:
++            problems.append({"path": name, "problem": "unlisted"})
++    return {"ok": not problems, "file_count": len(listed), "problems": problems}
+diff --git a/python/nbtk/cli.py b/python/nbtk/cli.py
+index 2acc78982e67764f916684b1395d2f1a395c7d2e..943fceee4837eb36a1e2c3141799838610a7ff92 100644
+--- a/python/nbtk/cli.py
++++ b/python/nbtk/cli.py
+@@ -1,21 +1,86 @@
+ import argparse
+ import json
++import sys
+ from pathlib import Path
+-from .health import health
++
++from . import __version__, clipboard
++from .analyze import analyze_file, recommend
++from .assets import find_duplicates
++from .backup import backup, verify
+ from .compare import compare_files
++from .dashboard import write
++from .health import health
++from .restore import restore
++from .textures import analyze_textures
++
++
++def _audit(args):
++    from northbound_toolkit.audit import audit
++    return audit(args.root)
++
++
++def _duplicates(args):
++    errors = []
++    return {"duplicates": find_duplicates(args.root, errors), "errors": errors}
++
++
++def _health(args):
++    result = health(args.root)
++    result["recommendations"] = recommend(result["findings"])
++    return result
+ 
+-def main():
+-    parser = argparse.ArgumentParser(prog="nbtk")
++
++def _dashboard(args):
++    report = json.loads(args.report.read_text(encoding="utf-8-sig"))
++    return {"written": str(write(report, args.output))}
++
++
++def build_parser():
++    parser = argparse.ArgumentParser(prog="nbtk", description="NORTHBOUND Developer Toolkit")
++    parser.add_argument("--version", action="version", version=f"nbtk {__version__}")
++    parser.add_argument("--copy", action="store_true", help="also copy the result or error to the clipboard")
+     commands = parser.add_subparsers(dest="command", required=True)
+-    h = commands.add_parser("health")
+-    h.add_argument("root", type=Path)
+-    c = commands.add_parser("compare")
+-    c.add_argument("before", type=Path)
+-    c.add_argument("after", type=Path)
+-    args = parser.parse_args()
++
++    def add(name, help_text, func, *paths):
++        sub = commands.add_parser(name, help=help_text)
++        for item in paths:
++            sub.add_argument(item, type=Path)
++        sub.set_defaults(func=func)
++        return sub
++
++    add("health", "project health score", _health, "root")
++    add("audit", "asset inventory", _audit, "root")
++    add("duplicates", "find identical files", _duplicates, "root")
++    add("compare", "BEFORE/AFTER comparison", lambda a: compare_files(a.before, a.after), "before", "after")
++    add("analyze", "analyze a level or scene report", lambda a: analyze_file(a.report), "report")
++    t = add("textures", "texture budget estimate",
++            lambda a: analyze_textures(a.root, a.budget_mb, a.max_size), "root")
++    t.add_argument("--budget-mb", type=int, default=512)
++    t.add_argument("--max-size", type=int, default=4096)
++    add("backup", "back up into a new folder", lambda a: backup(a.source, a.destination), "source", "destination")
++    add("verify", "check a backup", lambda a: verify(a.backup_dir), "backup_dir")
++    add("restore", "restore into a new folder", lambda a: restore(a.backup_dir, a.destination),
++        "backup_dir", "destination")
++    d = add("dashboard", "render a report as HTML", _dashboard, "report")
++    d.add_argument("-o", "--output", type=Path, required=True)
++    return parser
++
++
++def _emit(text, stream, wanted):
++    print(text, file=stream)
++    if wanted and not clipboard.copy(text):
++        print("nbtk: clipboard is unavailable; nothing was copied", file=sys.stderr)
++
++
++def main(argv=None):
++    args = build_parser().parse_args(argv)
+     try:
+-        result = health(args.root) if args.command == "health" else compare_files(args.before, args.after)
+-        print(json.dumps(result, indent=2, ensure_ascii=True))
+-        return 0
+-    except (OSError, ValueError, KeyError, TypeError) as exc:
+-        parser.exit(1, f"nbtk: {exc}\n")
++        result = args.func(args)
++    except (OSError, ValueError, KeyError, TypeError, AttributeError, ImportError) as exc:
++        _emit(f"nbtk: {type(exc).__name__}: {exc}", sys.stderr, args.copy)
++        return 1
++    except KeyboardInterrupt:
++        print("nbtk: interrupted", file=sys.stderr)
++        return 130
++    _emit(json.dumps(result, indent=2, ensure_ascii=True), sys.stdout, args.copy)
++    return 2 if args.command == "verify" and not result["ok"] else 0
+diff --git a/python/nbtk/clipboard.py b/python/nbtk/clipboard.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..407ea3341e649bbbcb58a65c599194a9bffa6af5
+--- /dev/null
++++ b/python/nbtk/clipboard.py
+@@ -0,0 +1,26 @@
++"""Best-effort clipboard copy using tools already present on the system."""
++import shutil
++import subprocess
++import sys
++
++COMMANDS = {
++    "win32": [["clip.exe"]],
++    "darwin": [["pbcopy"]],
++    "linux": [["wl-copy"], ["xclip", "-selection", "clipboard"], ["xsel", "--clipboard", "--input"]],
++}
++
++
++def copy(text):
++    """Return True if a clipboard tool accepted the text."""
++    for command in COMMANDS.get(sys.platform, COMMANDS["linux"]):
++        if not shutil.which(command[0]):
++            continue
++        data = text.encode("utf-16" if command[0] == "clip.exe" and not text.isascii() else "utf-8")
++        try:
++            # No pipes for output: xclip stays in the background and would hang them.
++            subprocess.run(command, input=data, check=True, timeout=10,
++                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
++            return True
++        except (OSError, subprocess.SubprocessError):
++            continue
++    return False
+diff --git a/python/nbtk/compare.py b/python/nbtk/compare.py
+index dd938e82d42e8c5318bd737b02f13e99eaac4b84..cb5b0fdf33325ff9170906f3ac6d48a77636a6e6 100644
+--- a/python/nbtk/compare.py
++++ b/python/nbtk/compare.py
+@@ -1,17 +1,29 @@
+-"""Compare numeric fields in two JSON reports without modifying inputs."""
++"""Compare two JSON reports without modifying inputs."""
+ import json
+ from pathlib import Path
+ 
++
+ def compare(before, after):
+-    changes = []
++    changes, added, removed = [], [], []
++
+     def walk(a, b, path):
+         if isinstance(a, dict) and isinstance(b, dict):
++            removed.extend(path + [k] for k in sorted(a.keys() - b.keys()))
++            added.extend(path + [k] for k in sorted(b.keys() - a.keys()))
+             for key in sorted(a.keys() & b.keys()):
+                 walk(a[key], b[key], path + [key])
++        elif isinstance(a, list) and isinstance(b, list):
++            removed.extend(path + [i] for i in range(len(b), len(a)))
++            added.extend(path + [i] for i in range(len(a), len(b)))
++            for index, (x, y) in enumerate(zip(a, b)):
++                walk(x, y, path + [index])
+         elif type(a) in (int, float) and type(b) in (int, float) and a != b:
+-            changes.append({'path': path, 'before': a, 'after': b, 'delta': b-a})
++            changes.append({"path": path, "before": a, "after": b, "delta": b - a})
++
+     walk(before, after, [])
+-    return {'changes': changes, 'errors': []}
++    return {"changes": changes, "added": added, "removed": removed, "errors": []}
++
+ 
+ def compare_files(before: Path, after: Path):
+-    return compare(json.loads(before.read_text(encoding='utf-8')), json.loads(after.read_text(encoding='utf-8')))
++    return compare(json.loads(before.read_text(encoding="utf-8-sig")),
++                   json.loads(after.read_text(encoding="utf-8-sig")))
+diff --git a/python/nbtk/dashboard.py b/python/nbtk/dashboard.py
+index dd9f79f9c97e55a11c681ededb18b360fa6ea83e..db1e0128a7afb92ceaa6b8c2e062a8836f6219c8 100644
+--- a/python/nbtk/dashboard.py
++++ b/python/nbtk/dashboard.py
+@@ -1,21 +1,85 @@
+ """Render a standalone, offline HTML report."""
++import base64
++import hashlib
+ import html
+ import json
++from pathlib import Path
++
++CSS = """
++:root{color-scheme:light dark;--bg:#eef1f4;--panel:#fff;--ink:#16222d;--muted:#566674;--line:#c5ced6;
++--error:#b3261e;--warning:#8a5a00;--info:#17608f}
++@media(prefers-color-scheme:dark){:root{--bg:#101820;--panel:#1a2631;--ink:#e5eaf0;--muted:#9fb0bf;
++--line:#344553;--error:#ff8a80;--warning:#f2c14e;--info:#79c0f2}}
++body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;max-width:64rem;margin:0 auto;padding:1.5rem}
++header{border-bottom:3px solid var(--ink);margin-bottom:1rem}
++h1{font-size:1.3rem;margin:0}h2{font-size:2.4rem;margin:.3rem 0}
++dl{display:flex;flex-wrap:wrap;gap:1.5rem}dt{color:var(--muted)}dd{margin:0;font-size:1.3rem}
++.controls{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
++input,select{font:inherit;padding:.5rem;background:var(--panel);color:inherit;border:1px solid var(--line)}
++ul{list-style:none;padding:0}li{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--line);
++padding:.6rem .8rem;margin:.4rem 0;overflow-wrap:anywhere}
++li[data-severity=error]{border-left-color:var(--error)}li[data-severity=warning]{border-left-color:var(--warning)}
++li[data-severity=info]{border-left-color:var(--info)}
++"""
++
++JS = """
++const q=document.getElementById('search'),s=document.getElementById('severity');
++function apply(){const t=q.value.toLowerCase();let n=0;
++document.querySelectorAll('#results li').forEach(el=>{
++el.hidden=!el.textContent.toLowerCase().includes(t)||(s.value!==''&&el.dataset.severity!==s.value);
++if(!el.hidden)n++;});document.getElementById('shown').textContent=n+' shown';}
++q.addEventListener('input',apply);s.addEventListener('change',apply);apply();
++"""
++
++SECTIONS = (("findings", "Findings"), ("changes", "Changes"), ("added", "Added"), ("removed", "Removed"),
++            ("duplicates", "Duplicate groups"), ("textures", "Textures"), ("problems", "Backup problems"),
++            ("recommendations", "Recommendations"), ("errors", "Scan errors"))
++
++
++def _text(item):
++    if isinstance(item, dict) and {"severity", "code", "subject"} <= item.keys():
++        return f"{item['severity']} {item['code']}: {item['subject']}. {item.get('message', '')}"
++    return json.dumps(item, ensure_ascii=False)
++
+ 
+ def render(report):
+-    rows = []
+-    for item in report.get("findings", report.get("changes", [])):
+-        rows.append("<li>" + html.escape(json.dumps(item, ensure_ascii=False)) + "</li>")
++    if not isinstance(report, dict):
++        raise ValueError("Report must be a JSON object")
++    parts = []
++    for key, title in SECTIONS:
++        items = report.get(key)
++        if not isinstance(items, list) or not items:
++            continue
++        rows = []
++        for item in items:
++            severity = item.get("severity", "") if isinstance(item, dict) else ""
++            rows.append(f'<li data-severity="{html.escape(str(severity))}">{html.escape(_text(item))}</li>')
++        parts.append(f"<section><h3>{title}</h3><ul>{''.join(rows)}</ul></section>")
++    stats = "".join(
++        f"<div><dt>{html.escape(k.replace('_', ' '))}</dt><dd>{html.escape(str(v))}</dd></div>"
++        for k, v in report.items() if k != "score" and isinstance(v, (int, float, str)))
+     score = html.escape(str(report.get("score", "N/A")))
+-    return """<!doctype html><html lang="en"><meta charset="utf-8">
+-<title>NORTHBOUND Report</title><style>
+-body{background:#101820;color:#e5eaf0;font:16px system-ui;max-width:900px;margin:40px auto;padding:20px}
+-input,li{padding:12px;background:#202d38;color:inherit;border:1px solid #43505d;border-radius:8px;margin:8px 0;overflow-wrap:anywhere}input{width:90%}
+-</style><h1>NORTHBOUND | Project report</h1><h2>Health score: """ + score + """</h2>
+-<label for="search">Filter findings</label><input id="search" type="search">
+-<ul id="results">""" + "".join(rows) + """</ul><script>
+-document.getElementById('search').addEventListener('input',function(){
+-const q=this.value.toLowerCase();
+-document.querySelectorAll('#results li').forEach(el=>{el.hidden=!el.textContent.toLowerCase().includes(q)});
+-});
+-</script></html>"""
++    digest = base64.b64encode(hashlib.sha256(JS.encode()).digest()).decode()
++    body = "".join(parts) or "<p>This report has no entries.</p>"
++    return (
++        '<!doctype html><html lang="en"><head><meta charset="utf-8">'
++        '<meta name="viewport" content="width=device-width, initial-scale=1">'
++        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; '
++        f"style-src 'unsafe-inline'; script-src 'sha256-{digest}'\">"
++        f"<title>NORTHBOUND Report</title><style>{CSS}</style></head><body>"
++        f"<header><h1>NORTHBOUND project report</h1></header><h2>Health score: {score}</h2><dl>{stats}</dl>"
++        '<div class="controls"><label for="search">Filter</label><input id="search" type="search">'
++        '<label for="severity">Severity</label><select id="severity"><option value="">All</option>'
++        "<option>error</option><option>warning</option><option>info</option></select>"
++        '<span id="shown" role="status"></span></div>'
++        f'<main id="results">{body}</main><script>{JS}</script></body></html>'
++    )
++
++
++def write(report, output):
++    """Write the page to a new file; never overwrite."""
++    page = render(report)
++    output = Path(output)
++    with output.open("x", encoding="utf-8") as stream:
++        stream.write(page)
++    return output
+diff --git a/python/nbtk/paths.py b/python/nbtk/paths.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..7376d0967776d6b4d16ed3c5c182b0d30e065c31
+--- /dev/null
++++ b/python/nbtk/paths.py
+@@ -0,0 +1,19 @@
++"""Path safety rules shared by backup, verification and restore."""
++import os
++import re
++
++_UNSAFE = re.compile(r'[<>:"\\|?*\x00-\x1f]')
++_RESERVED = re.compile(r"(?i)^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$")
++
++
++def safe_parts(name):
++    """Return the components of a relative POSIX path, or raise ValueError."""
++    if not isinstance(name, str) or not name:
++        raise ValueError("Unsafe manifest path: empty or not a string")
++    parts = name.split("/")
++    for part in parts:
++        if (not part or part in (".", "..") or part.endswith((" ", "."))
++                or _UNSAFE.search(part)
++                or (os.name == "nt" and _RESERVED.match(part))):
++            raise ValueError("Unsafe manifest path: " + repr(name))
++    return parts
+diff --git a/python/nbtk/project.py b/python/nbtk/project.py
+index 715031900a0c986b00171d7bb44b0202a70dd1af..7a629398bd18e7bac09b19b607fbb9164b0bf782 100644
+--- a/python/nbtk/project.py
++++ b/python/nbtk/project.py
+@@ -3,26 +3,46 @@ import json
+ from pathlib import Path
+ from .rules import LIMITS, finding, summarize
+ from .scan import iter_files
++
++
+ def audit_project(root):
+     root = Path(root)
+     descriptors = sorted(root.glob("*.uproject"))
+     if len(descriptors) != 1:
+         raise ValueError("Expected exactly one .uproject")
+     data = json.loads(descriptors[0].read_text(encoding="utf-8-sig"))
++    if not isinstance(data, dict):
++        raise ValueError("The .uproject must contain a JSON object")
++    module_list, plugins = data.get("Modules", []), data.get("Plugins", [])
++    for items in (module_list, plugins):
++        if not isinstance(items, list) or not all(isinstance(i, dict) and isinstance(i.get("Name"), str) for i in items):
++            raise ValueError("Modules and Plugins must be lists of objects with a Name")
+     findings, errors = [], []
++    engine = data.get("EngineAssociation")
++    if engine and engine != "5.8":
++        findings.append(finding("info", "ENGINE_VERSION", descriptors[0].name, str(engine)))
++    names = [p["Name"] for p in plugins]
++    for name in sorted({n for n in names if names.count(n) > 1}):
++        findings.append(finding("warning", "DUPLICATE_PLUGIN", name, "Listed more than once"))
++    has_content, has_map = False, False
+     modules = set()
+     for path in iter_files(root, errors=errors):
+         if path.name.endswith(".Build.cs"):
+             modules.add(path.name[:-9])
++        if path.relative_to(root).parts[0] == "Content":
++            has_content = True
++            has_map = has_map or path.suffix.lower() == ".umap"
+         try:
+             size = path.stat().st_size
+             if size > LIMITS["file_bytes"]:
+                 findings.append(finding("info", "FILE_LARGE", str(path.relative_to(root)), str(size)))
+         except OSError as exc:
+             errors.append(str(exc))
+-    for module in data.get("Modules", []):
++    for module in module_list:
+         if module["Name"] not in modules:
+             findings.append(finding("warning", "MODULE_NO_BUILD_FILE", module["Name"], "Missing Build.cs"))
++    if has_content and not has_map:
++        findings.append(finding("info", "NO_MAPS", "Content", "No .umap files"))
+     if not (root / "Config" / "DefaultEngine.ini").is_file():
+         findings.append(finding("info", "NO_DEFAULT_ENGINE_INI", "Config", "file not found"))
+     return dict(findings=findings, summary=summarize(findings), errors=errors)
+diff --git a/python/nbtk/restore.py b/python/nbtk/restore.py
+index aca170405fd39bff32f20c97b2edfcc08786b84a..4575bcbff4558ca39c4f327c966cc9201cef6206 100644
+--- a/python/nbtk/restore.py
++++ b/python/nbtk/restore.py
+@@ -1,42 +1,23 @@
+-"""Restore a trusted backup into a new directory."""
+-import json
+-import re
+-import shutil
+-from pathlib import Path, PurePosixPath
+-from .integrity import sha256_file
++"""Restore a verified backup into a new directory."""
++from pathlib import Path
++
++from .backup import copy_checked, load_manifest, staged_directory, verify
++
+ 
+ def restore(backup_dir, destination):
+     root = Path(backup_dir).resolve(strict=True)
+     dest = Path(destination).resolve()
+     if dest.is_relative_to(root) or root.is_relative_to(dest):
+         raise ValueError("Restore destination must be separate from backup")
+-    manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+-    if manifest["version"] != 1:
+-        raise ValueError("Unsupported manifest version")
+-    entries = []
+-    seen = set()
+-    for entry in manifest["files"]:
+-        name = entry["path"]
+-        rel = PurePosixPath(name)
+-        if not name or rel.is_absolute() or any(p in ("..", ".") for p in name.split("/")) or any(not p or p.endswith((" ", ".")) or re.search(r'[<>:"\\|?*\x00-\x1f]', p) for p in name.split("/")):
+-            raise ValueError("Unsafe manifest path")
+-        if name.casefold() in seen:
+-            raise ValueError("Duplicate manifest path")
+-        seen.add(name.casefold())
+-        src = root / "files" / Path(*rel.parts)
+-        if any(p.is_symlink() for p in (src, *src.parents) if p != root and p.is_relative_to(root)):
+-            raise ValueError("Symbolic links are not supported")
+-        if not src.resolve().is_relative_to(root / "files") or not src.is_file():
+-            raise ValueError("Invalid backup file")
+-        if src.stat().st_size != entry["size"] or sha256_file(src) != entry["sha256"]:
+-            raise ValueError("Backup integrity check failed: " + name)
+-        entries.append((src, rel, entry["sha256"]))
+-    dest.mkdir(exist_ok=False)
+-    for src, rel, digest in entries:
+-        target = dest.joinpath(*rel.parts)
+-        target.parent.mkdir(parents=True, exist_ok=True)
+-        with src.open("rb") as inp, target.open("xb") as out:
+-            shutil.copyfileobj(inp, out, 1024 * 1024)
+-        if sha256_file(target) != digest:
+-            raise OSError("Restored file integrity check failed")
+-    return {"restored": len(entries), "destination": str(dest)}
++    manifest = load_manifest(root)
++    # Unlisted extra files are never copied, so they do not block a restore.
++    bad = [p for p in verify(root)["problems"] if p["problem"] != "unlisted"]
++    if bad:
++        raise ValueError("Backup integrity check failed: "
++                         + ", ".join(f"{p['path']} ({p['problem']})" for p in bad[:10]))
++    with staged_directory(dest) as staging:
++        for name in manifest.get("directories", []):
++            (staging / name).mkdir(parents=True, exist_ok=True)
++        for entry in manifest["files"]:
++            copy_checked(root / "files" / entry["path"], staging / entry["path"], entry["sha256"])
++    return {"restored": len(manifest["files"]), "destination": str(dest)}
+diff --git a/python/nbtk/textures.py b/python/nbtk/textures.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..c12dcc28aaeb0fb318fb5670f23a8545a16f4314
+--- /dev/null
++++ b/python/nbtk/textures.py
+@@ -0,0 +1,83 @@
++"""Estimate texture memory from image headers (PNG, JPEG, TGA). Read-only."""
++import struct
++from pathlib import Path
++
++from .rules import finding
++from .scan import iter_files
++
++SUFFIXES = {".png", ".jpg", ".jpeg", ".tga"}
++
++
++def image_size(path):
++    """Return (width, height) read from the file header."""
++    with Path(path).open("rb") as stream:
++        head = stream.read(24)
++        suffix = Path(path).suffix.lower()
++        if suffix == ".png":
++            if len(head) == 24 and head[:8] == b"\x89PNG\r\n\x1a\n" and head[12:16] == b"IHDR":
++                return struct.unpack(">II", head[16:24])
++        elif suffix == ".tga":
++            if len(head) >= 18 and head[2] in (1, 2, 3, 9, 10, 11):
++                return struct.unpack("<HH", head[12:16])
++        elif head[:2] == b"\xff\xd8":
++            stream.seek(2)
++            while True:
++                marker = stream.read(2)
++                if len(marker) < 2 or marker[0] != 0xFF:
++                    break
++                while marker[1] == 0xFF:  # fill bytes
++                    marker = b"\xff" + stream.read(1)
++                    if len(marker) < 2:
++                        raise ValueError("Truncated JPEG")
++                length = stream.read(2)
++                if len(length) < 2 or struct.unpack(">H", length)[0] < 2:
++                    break
++                size = struct.unpack(">H", length)[0]
++                if 0xC0 <= marker[1] <= 0xCF and marker[1] not in (0xC4, 0xC8, 0xCC):
++                    data = stream.read(5)
++                    if len(data) == 5:
++                        height, width = struct.unpack(">HH", data[1:])
++                        return width, height
++                    break
++                stream.seek(size - 2, 1)
++    raise ValueError("Unrecognized or truncated image header")
++
++
++def estimate_bytes(width, height):
++    """Uncompressed RGBA8 with a full mip chain: an upper-bound style estimate."""
++    total = 0
++    while True:
++        total += width * height * 4
++        if width <= 1 and height <= 1:
++            return total
++        width, height = max(1, width // 2), max(1, height // 2)
++
++
++def analyze_textures(root, budget_mb=512, max_size=4096):
++    root = Path(root)
++    if not root.is_dir():
++        raise ValueError("Directory does not exist")
++    textures, findings, errors, total = [], [], [], 0
++    for path in iter_files(root, errors=errors):
++        if path.suffix.lower() not in SUFFIXES:
++            continue
++        name = path.relative_to(root).as_posix()
++        try:
++            width, height = image_size(path)
++            if not width or not height:
++                raise ValueError("Zero dimension")
++        except (OSError, ValueError) as exc:
++            errors.append(f"{name}: {exc}")
++            continue
++        size = estimate_bytes(width, height)
++        total += size
++        textures.append({"path": name, "width": width, "height": height, "estimated_bytes": size})
++        if max(width, height) > max_size:
++            findings.append(finding("warning", "TEXTURE_OVERSIZE", name, f"{width}x{height}"))
++        if width & (width - 1) or height & (height - 1):
++            findings.append(finding("info", "TEXTURE_NPOT", name, f"{width}x{height}"))
++    if total > budget_mb * 1024 * 1024:
++        findings.append(finding("warning", "TEXTURE_BUDGET", ".", f"Estimate exceeds {budget_mb} MB"))
++    textures.sort(key=lambda t: (-t["estimated_bytes"], t["path"]))
++    return {"texture_count": len(textures), "estimated_bytes": total, "budget_mb": budget_mb,
++            "textures": textures, "findings": findings, "errors": errors}
+diff --git a/python/pyproject.toml b/python/pyproject.toml
+deleted file mode 100644
+index 3096fb115b6651f284356be707a0fd17fd762ad0..0000000000000000000000000000000000000000
+--- a/python/pyproject.toml
++++ /dev/null
+@@ -1,16 +0,0 @@
+-[build-system]
+-requires = ["setuptools>=68"]
+-build-backend = "setuptools.build_meta"
+-
+-[project]
+-name = "northbound-toolkit"
+-version = "1.0.0.dev3"
+-requires-python = ">=3.10"
+-license = { text = "MIT" }
+-dependencies = []
+-
+-[project.scripts]
+-nbtk = "nbtk.cli:main"
+-
+-[tool.setuptools]
+-packages = ["nbtk"]
+diff --git a/python/tests/test_backup.py b/python/tests/test_backup.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..801b805e6c2cc2d08882a3b68753fd5af45ad274
+--- /dev/null
++++ b/python/tests/test_backup.py
+@@ -0,0 +1,169 @@
++import json
++import os
++import tempfile
++import unittest
++from pathlib import Path
++from unittest import mock
++
++from nbtk import backup as backup_module
++from nbtk.backup import backup, verify
++from nbtk.paths import safe_parts
++from nbtk.restore import restore
++
++
++class BackupCase(unittest.TestCase):
++    def setUp(self):
++        temp = tempfile.TemporaryDirectory()
++        self.addCleanup(temp.cleanup)
++        self.root = Path(temp.name).resolve()
++        self.source = self.root / "project"
++        (self.source / "Content").mkdir(parents=True)
++        (self.source / "Empty").mkdir()
++        (self.source / "Content" / "a.uasset").write_bytes(b"asset")
++        self.copy = self.root / "copy"
++        self.out = self.root / "out"
++
++    def make(self):
++        return backup(self.source, self.copy)
++
++    def edit_manifest(self, change):
++        path = self.copy / "manifest.json"
++        data = json.loads(path.read_text(encoding="utf-8"))
++        change(data)
++        path.write_text(json.dumps(data), encoding="utf-8")
++
++    def leftovers(self):
++        return [p for p in self.root.iterdir() if "partial" in p.name]
++
++    def test_round_trip_keeps_bytes_and_empty_folders(self):
++        self.make()
++        self.assertEqual(restore(self.copy, self.out)["restored"], 1)
++        self.assertEqual((self.out / "Content" / "a.uasset").read_bytes(), b"asset")
++        self.assertTrue((self.out / "Empty").is_dir())
++
++    def test_source_is_unchanged(self):
++        before = sorted(p.relative_to(self.source) for p in self.source.rglob("*"))
++        self.make()
++        self.assertEqual(before, sorted(p.relative_to(self.source) for p in self.source.rglob("*")))
++
++    def test_verify_clean(self):
++        self.make()
++        self.assertTrue(verify(self.copy)["ok"])
++
++    def test_corrupted_file_blocks_restore(self):
++        self.make()
++        (self.copy / "files" / "Content" / "a.uasset").write_bytes(b"ASSET")
++        self.assertEqual(verify(self.copy)["problems"][0]["problem"], "corrupted")
++        with self.assertRaises(ValueError):
++            restore(self.copy, self.out)
++        self.assertFalse(self.out.exists())
++
++    def test_missing_file(self):
++        self.make()
++        (self.copy / "files" / "Content" / "a.uasset").unlink()
++        self.assertEqual(verify(self.copy)["problems"][0]["problem"], "missing")
++
++    def test_unlisted_file_reported_but_not_restored(self):
++        self.make()
++        (self.copy / "files" / "extra").write_text("x")
++        self.assertEqual(verify(self.copy)["problems"][0]["problem"], "unlisted")
++        restore(self.copy, self.out)
++        self.assertFalse((self.out / "extra").exists())
++
++    def test_old_manifest_without_new_keys(self):
++        self.make()
++        def strip(data):
++            for key in ("directories", "created_utc", "tool_version"):
++                del data[key]
++        self.edit_manifest(strip)
++        self.assertEqual(restore(self.copy, self.out)["restored"], 1)
++
++    def test_unknown_version(self):
++        self.make()
++        self.edit_manifest(lambda d: d.update(version=2))
++        with self.assertRaises(ValueError):
++            verify(self.copy)
++
++    def test_malformed_entry(self):
++        self.make()
++        self.edit_manifest(lambda d: d.update(files=["oops"]))
++        with self.assertRaises(ValueError):
++            verify(self.copy)
++
++    def test_traversal_in_manifest(self):
++        self.make()
++        self.edit_manifest(lambda d: d["files"][0].update(path="../evil"))
++        with self.assertRaises(ValueError):
++            restore(self.copy, self.out)
++
++    def test_traversal_in_directories(self):
++        self.make()
++        self.edit_manifest(lambda d: d.update(directories=["../evil"]))
++        with self.assertRaises(ValueError):
++            restore(self.copy, self.out)
++        self.assertFalse((self.root / "evil").exists())
++
++    def test_duplicate_manifest_path(self):
++        self.make()
++        self.edit_manifest(lambda d: d["files"].append(dict(d["files"][0])))
++        with self.assertRaises(ValueError):
++            verify(self.copy)
++
++    def test_unsafe_names(self):
++        for name in ("", "/abs", "a/../b", "C:/x", "a\\b", "dot.", "space ", "a//b"):
++            with self.subTest(name=name), self.assertRaises(ValueError):
++                safe_parts(name)
++
++    def test_existing_backup_not_overwritten(self):
++        self.copy.mkdir()
++        with self.assertRaises(FileExistsError):
++            self.make()
++
++    def test_existing_restore_target_not_overwritten(self):
++        self.make()
++        self.out.mkdir()
++        (self.out / "keep").write_text("mine")
++        with self.assertRaises(FileExistsError):
++            restore(self.copy, self.out)
++        self.assertEqual((self.out / "keep").read_text(), "mine")
++
++    def test_backup_inside_source_rejected(self):
++        with self.assertRaises(ValueError):
++            backup(self.source, self.source / "copy")
++
++    def test_restore_inside_backup_rejected(self):
++        self.make()
++        with self.assertRaises(ValueError):
++            restore(self.copy, self.copy / "out")
++
++    def test_interrupted_backup_leaves_nothing(self):
++        with mock.patch.object(backup_module, "copy_checked", side_effect=KeyboardInterrupt):
++            with self.assertRaises(KeyboardInterrupt):
++                self.make()
++        self.assertFalse(self.copy.exists())
++        self.assertEqual(self.leftovers(), [])
++
++    def test_interrupted_restore_leaves_nothing(self):
++        self.make()
++        with mock.patch("nbtk.restore.copy_checked", side_effect=OSError("disk full")):
++            with self.assertRaises(OSError):
++                restore(self.copy, self.out)
++        self.assertFalse(self.out.exists())
++        self.assertEqual(self.leftovers(), [])
++
++    @unittest.skipIf(os.name == "nt", "such names cannot be created on Windows")
++    def test_unrestorable_name_rejected_at_backup_time(self):
++        (self.source / "bad.").write_text("x")
++        with self.assertRaises(ValueError):
++            self.make()
++        self.assertFalse(self.copy.exists())
++
++    @unittest.skipIf(os.name == "nt", "symlinks need privileges on Windows")
++    def test_symlink_in_source_rejected(self):
++        (self.source / "link").symlink_to(self.root)
++        with self.assertRaises(ValueError):
++            self.make()
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/python/tests/test_tools.py b/python/tests/test_tools.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..ba154bbdc9b012bd8a847bf9c1885698a1e3954c
+--- /dev/null
++++ b/python/tests/test_tools.py
+@@ -0,0 +1,203 @@
++import io
++import json
++import struct
++import sys
++import tempfile
++import unittest
++from contextlib import redirect_stderr, redirect_stdout
++from pathlib import Path
++from types import SimpleNamespace
++from unittest import mock
++
++from nbtk import clipboard
++from nbtk.analyze import analyze, analyze_file
++from nbtk.assets import find_duplicates
++from nbtk.cli import main
++from nbtk.compare import compare
++from nbtk.dashboard import render, write
++from nbtk.health import health
++from nbtk.textures import analyze_textures, estimate_bytes, image_size
++
++sys.path.append(str(Path(__file__).resolve().parents[2]))
++from blender.scene_audit import mesh_metrics  # noqa: E402
++
++
++def png(width, height):
++    return b"\x89PNG\r\n\x1a\n" + struct.pack(">I4sII", 13, b"IHDR", width, height)
++
++
++class TempCase(unittest.TestCase):
++    def setUp(self):
++        temp = tempfile.TemporaryDirectory()
++        self.addCleanup(temp.cleanup)
++        self.root = Path(temp.name)
++
++    def put(self, name, data):
++        path = self.root / name
++        path.parent.mkdir(parents=True, exist_ok=True)
++        path.write_bytes(data)
++        return path
++
++    def run_cli(self, *args):
++        out, err = io.StringIO(), io.StringIO()
++        with redirect_stdout(out), redirect_stderr(err):
++            code = main([str(a) for a in args])
++        return code, out.getvalue(), err.getvalue()
++
++
++class TextureTests(TempCase):
++    def test_png_header(self):
++        self.assertEqual(tuple(image_size(self.put("a.png", png(64, 32)))), (64, 32))
++
++    def test_tga_header(self):
++        header = bytes([0, 0, 2]) + bytes(9) + struct.pack("<HH", 8, 4) + bytes(8)
++        self.assertEqual(tuple(image_size(self.put("a.tga", header))), (8, 4))
++
++    def test_jpeg_header(self):
++        data = b"\xff\xd8\xff\xe0\x00\x04ab\xff\xc0\x00\x11\x08\x00\x10\x00\x20" + bytes(12)
++        self.assertEqual(image_size(self.put("a.jpg", data)), (32, 16))
++
++    def test_mip_chain(self):
++        self.assertEqual(estimate_bytes(2, 2), 20)
++
++    def test_findings_and_budget(self):
++        self.put("big.png", png(8192, 8192))
++        self.put("odd.png", png(100, 64))
++        codes = {f["code"] for f in analyze_textures(self.root, budget_mb=1)["findings"]}
++        self.assertEqual(codes, {"TEXTURE_OVERSIZE", "TEXTURE_NPOT", "TEXTURE_BUDGET"})
++
++    def test_broken_image_is_reported(self):
++        self.put("broken.png", b"nope")
++        self.assertEqual(len(analyze_textures(self.root)["errors"]), 1)
++
++
++class AnalyzeTests(TempCase):
++    def codes(self, report):
++        return [f["code"] for f in analyze(report)["findings"]]
++
++    def test_missing_mesh(self):
++        self.assertEqual(self.codes({"missing_static_mesh_components": ["A"]}), ["MISSING_MESH"])
++
++    def test_shadow_limit(self):
++        self.assertEqual(self.codes({"lights": [{"cast_shadows": True}] * 4}), [])
++        self.assertEqual(self.codes({"lights": [{"cast_shadows": True}] * 5}), ["SHADOW_LIGHTS"])
++
++    def test_translucent_material(self):
++        report = {"materials_detail": {"M": {"blend_mode": "BlendMode.BLEND_TRANSLUCENT"}}}
++        self.assertEqual(self.codes(report), ["MATERIAL_TRANSLUCENT"])
++
++    def test_geometry_findings_have_advice(self):
++        result = analyze({"geometry": [{"name": "m", "ngons": 2, "uv_layers": 0}]})
++        self.assertEqual([r["code"] for r in result["recommendations"]], ["NGONS", "NO_UV"])
++
++    def test_log_with_markers(self):
++        path = self.put("log.txt", b'noise\nNB_REPORT_BEGIN\n{}\nNB_REPORT_END\nmore')
++        self.assertEqual(analyze_file(path)["findings"], [])
++
++    def test_non_object(self):
++        with self.assertRaises(ValueError):
++            analyze([])
++
++    def test_mesh_metrics_on_stand_in_data(self):
++        # Plain stand-in objects: this checks the math, not Blender itself.
++        face = SimpleNamespace(edge_keys=[(0, 1), (1, 2), (0, 2)], area=0.5, vertices=[0, 1, 2])
++        edges = [SimpleNamespace(vertices=k) for k in face.edge_keys]
++        mesh = SimpleNamespace(polygons=[face], edges=edges, vertices=[0, 1, 2, 3], uv_layers=[])
++        result = mesh_metrics(mesh)
++        self.assertEqual((result["open_edges"], result["loose_vertices"], result["ngons"]), (3, 1, 0))
++
++
++class ProjectTests(TempCase):
++    def project(self, data):
++        self.put("Demo.uproject", json.dumps(data).encode())
++        self.put("Config/DefaultEngine.ini", b"")
++
++    def test_engine_and_duplicate_plugin(self):
++        self.project({"EngineAssociation": "5.3", "Plugins": [{"Name": "A"}, {"Name": "A"}]})
++        self.assertEqual({f["code"] for f in health(self.root)["findings"]},
++                         {"ENGINE_VERSION", "DUPLICATE_PLUGIN"})
++
++    def test_content_without_maps(self):
++        self.project({})
++        self.put("Content/a.uasset", b"x")
++        self.assertEqual(health(self.root)["findings"][0]["code"], "NO_MAPS")
++
++    def test_bad_descriptor_shape(self):
++        self.project({"Modules": [{}]})
++        with self.assertRaises(ValueError):
++            health(self.root)
++
++    def test_duplicates_detected(self):
++        self.put("a", b"same")
++        self.put("sub/b", b"same")
++        self.assertEqual(find_duplicates(self.root)[0]["files"], ["a", "sub/b"])
++
++
++class CompareAndDashboardTests(TempCase):
++    def test_added_and_removed(self):
++        result = compare({"a": 1}, {"b": 1})
++        self.assertEqual((result["added"], result["removed"]), ([["b"]], [["a"]]))
++
++    def test_lists_are_compared(self):
++        self.assertEqual(compare({"a": [1]}, {"a": [2]})["changes"][0]["path"], ["a", 0])
++
++    def test_csp_and_no_external_urls(self):
++        page = render({})
++        self.assertIn("default-src 'none'", page)
++        self.assertNotIn("http://", page)
++        self.assertNotIn("https://", page)
++
++    def test_hostile_values_escaped(self):
++        hostile = '"><script>x()</script>'
++        page = render({"score": hostile, hostile: 1,
++                       "findings": [{"severity": hostile, "code": "c", "subject": hostile}]})
++        self.assertEqual(page.count("<script>"), 1)
++
++    def test_no_overwrite(self):
++        path = self.put("r.html", b"mine")
++        with self.assertRaises(FileExistsError):
++            write({}, path)
++        self.assertEqual(path.read_bytes(), b"mine")
++
++
++class CliTests(TempCase):
++    def test_backup_verify_restore(self):
++        self.put("src/a", b"1")
++        for args in (("backup", self.root / "src", self.root / "b"), ("verify", self.root / "b"),
++                     ("restore", self.root / "b", self.root / "r")):
++            self.assertEqual(self.run_cli(*args)[0], 0)
++
++    def test_verify_failure_exit_code(self):
++        self.put("src/a", b"1")
++        self.run_cli("backup", self.root / "src", self.root / "b")
++        self.put("b/files/a", b"2")
++        self.assertEqual(self.run_cli("verify", self.root / "b")[0], 2)
++
++    def test_error_is_reported_without_traceback(self):
++        code, _, err = self.run_cli("health", self.root)
++        self.assertEqual(code, 1)
++        self.assertIn(".uproject", err)
++
++    def test_audit_and_duplicates(self):
++        self.assertEqual(self.run_cli("audit", self.root)[0], 0)
++        self.assertIn('"duplicates"', self.run_cli("duplicates", self.root)[1])
++
++    def test_textures_to_dashboard(self):
++        self.put("t/a.png", png(4, 4))
++        report = self.put("r.json", self.run_cli("textures", self.root / "t")[1].encode())
++        self.assertEqual(self.run_cli("dashboard", report, "-o", self.root / "d.html")[0], 0)
++        self.assertIn("Textures", (self.root / "d.html").read_text(encoding="utf-8"))
++
++    def test_copy_receives_errors(self):
++        with mock.patch.object(clipboard, "copy", return_value=True) as copy:
++            self.run_cli("--copy", "health", self.root)
++        self.assertIn("nbtk:", copy.call_args.args[0])
++
++    def test_clipboard_unavailable(self):
++        with mock.patch("shutil.which", return_value=None):
++            self.assertFalse(clipboard.copy("x"))
++            self.assertIn("unavailable", self.run_cli("--copy", "audit", self.root)[2])
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/scripts/nbtk.ps1 b/scripts/nbtk.ps1
+new file mode 100644
+index 0000000000000000000000000000000000000000..2ca33835eafab0319bdf13a5e88804b42276607d
+--- /dev/null
++++ b/scripts/nbtk.ps1
+@@ -0,0 +1,17 @@
++# Run the toolkit from a source checkout. Set NBTK_NO_COPY=1 to keep the clipboard untouched.
++$root = Split-Path -Parent $PSScriptRoot
++$paths = @((Join-Path $root 'python'), $root)
++if ($env:PYTHONPATH) { $paths += $env:PYTHONPATH }
++$oldPythonPath = $env:PYTHONPATH
++$env:PYTHONPATH = $paths -join [IO.Path]::PathSeparator
++$python = if ($env:PYTHON) { $env:PYTHON } else { 'python' }
++$arguments = @()
++if (-not $env:NBTK_NO_COPY) { $arguments += '--copy' }
++$arguments += $args
++try {
++    & $python -m nbtk @arguments
++    $code = $LASTEXITCODE
++} finally {
++    $env:PYTHONPATH = $oldPythonPath
++}
++exit $code
+diff --git a/scripts/nbtk.sh b/scripts/nbtk.sh
+new file mode 100755
+index 0000000000000000000000000000000000000000..d87cdcda4db88fb17ac4df08b207882c148406bc
+--- /dev/null
++++ b/scripts/nbtk.sh
+@@ -0,0 +1,7 @@
++#!/usr/bin/env sh
++# Run the toolkit from a source checkout. Set NBTK_NO_COPY=1 to keep the clipboard untouched.
++root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd) || exit 1
++PYTHONPATH="$root/python:$root${PYTHONPATH:+:$PYTHONPATH}"
++export PYTHONPATH
++if [ -z "${NBTK_NO_COPY:-}" ]; then set -- --copy "$@"; fi
++exec "${PYTHON:-python3}" -m nbtk "$@"
+diff --git a/unreal/level_audit.py b/unreal/level_audit.py
+index 42d559b6e4c89b39cefc3cdc96a43a12ff1b3cbe..a9f64f87321f0f7f08c746fee9d2575a823cec27 100644
+--- a/unreal/level_audit.py
++++ b/unreal/level_audit.py
+@@ -3,6 +3,18 @@ import json
+ from collections import Counter
+ import unreal
+ 
++def _property(obj, name):
++    """Return None instead of failing when an engine version lacks a property."""
++    try:
++        return obj.get_editor_property(name)
++    except Exception:  # Unreal raises a bare Exception for unknown properties
++        return None
++
++
++def _text(value):
++    return None if value is None else str(value)
++
++
+ def audit_level():
+     subsystem = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+     actors = subsystem.get_all_level_actors()
+@@ -10,10 +22,15 @@ def audit_level():
+     meshes = Counter()
+     materials = Counter()
+     missing_meshes = []
+-    lights = 0
++    lights = []
++    materials_detail = {}
+     for actor in actors:
+         classes[actor.get_class().get_name()] += 1
+-        lights += len(actor.get_components_by_class(unreal.LightComponent))
++        for light in actor.get_components_by_class(unreal.LightComponent):
++            lights.append({"actor": actor.get_path_name(),
++                           "cast_shadows": _property(light, "cast_shadows"),
++                           "intensity": _property(light, "intensity"),
++                           "mobility": _text(_property(light, "mobility"))})
+         for component in actor.get_components_by_class(unreal.StaticMeshComponent):
+             mesh = component.get_editor_property("static_mesh")
+             if mesh is None:
+@@ -23,9 +40,17 @@ def audit_level():
+             for index in range(component.get_num_materials()):
+                 material = component.get_material(index)
+                 if material:
+-                    materials[material.get_path_name()] += 1
++                    path = material.get_path_name()
++                    materials[path] += 1
++                    if path not in materials_detail:
++                        base = material.get_base_material()
++                        materials_detail[path] = {
++                            "blend_mode": _text(_property(base, "blend_mode")) if base else None}
++    for path, info in materials_detail.items():
++        info["slots"] = materials[path]
+     return {"actor_count": len(actors), "actor_classes": dict(classes),
+-            "light_components": lights, "mesh_component_usage": dict(meshes),
++            "light_components": len(lights), "lights": lights,
++            "materials_detail": materials_detail, "mesh_component_usage": dict(meshes),
+             "material_slot_usage": dict(materials),
+             "missing_static_mesh_components": missing_meshes}
+ 
