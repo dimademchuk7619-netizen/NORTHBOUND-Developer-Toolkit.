@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "northbound-toolkit"
-version = "1.0.0rc5"
+version = "1.0.0rc6"
 description = "Read-only auditing and safe backup tools for Unreal Engine and Blender projects"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -26,6 +26,9 @@ keywords = ["unreal-engine", "blender", "audit", "backup", "assets", "dashboard"
 Homepage = "https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit."
 Repository = "https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit."
 Issues = "https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./issues"
+
+[project.optional-dependencies]
+ai-secure-storage = ["keyring>=25"]
 
 [project.scripts]
 nbtk = "nbtk.cli:main"
