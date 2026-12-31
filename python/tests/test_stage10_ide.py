@@ -2,6 +2,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
+from tkinter import END
 from unittest import mock
 
 from nbtk.ide import ProfessionalIde, KEYWORDS
@@ -109,6 +110,18 @@ class IdeBackendCases(unittest.TestCase):
             self.assertEqual(files, [project.resolve() / "src" / "main.py"])
         finally:
             outside.unlink()
+
+    def test_sqlite_memory_save_and_load(self):
+        self.ide.ai_chat = mock.Mock()
+        self.ide.ai_chat.get.return_value = "chat text"
+        self.ide.agent_assignments = {"QA Engineer": "qa-model"}
+        self.ide.output = mock.Mock()
+        self.ide.save_memory()
+        self.ide.ai_chat.reset_mock()
+        self.ide.load_memory()
+        self.ide.ai_chat.delete.assert_called_once_with("1.0", END)
+        self.ide.ai_chat.insert.assert_called_once_with(END, "chat text")
+        self.assertEqual(self.ide.agent_assignments, {"QA Engineer": "qa-model"})
 
 
 class IdeGuiSmokeCases(unittest.TestCase):

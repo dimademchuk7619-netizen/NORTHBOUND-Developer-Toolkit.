@@ -35,6 +35,18 @@ nbtk benchmark /path/to/Project --repeats 3
 
 Підтримувані Python: 3.10, 3.11, 3.12. CI: Linux і Windows. Runtime-залежностей без оплати немає.
 
+## Stage 10.3 production validation
+
+RC7 перевірено локально: повний Python regression — 473 тести, 0 failures/errors,
+3 skipped; IDE GUI smoke під Xvfb пройшов; 8 AI-провайдерів перевірено через mock API;
+20 агентських ролей координуються в одному bounded plan; SQLite Memory, Git,
+індексація та security boundaries мають targeted tests. 10k-file index проіндексував
+10000 файлів за 0.422s, process max RSS 33356 KB.
+
+Mock API не підтверджує реальні credentials/live connections. Реальне тестування
+Unreal Engine/Blender не проведено. Справжній Xvfb screenshot:
+`docs/screenshots/stage10.3-ide-xvfb.png`.
+
 ## Обмеження
 
 - Бінарні `.uasset`/`.umap` не парсяться.

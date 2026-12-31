@@ -24,6 +24,7 @@ class Response:
     def __enter__(self): return self
     def __exit__(self,*a): pass
     def read(self): return self.data
+    def close(self): pass
     def __iter__(self): return iter(self.data.splitlines(keepends=True))
 
 
@@ -71,6 +72,13 @@ class Stage9MockCases(unittest.TestCase):
         plan=coordinator_plan("Review task",["Technical Director","Code Reviewer"],assignments)
         self.assertEqual([entry["model"] for entry in plan],
                          ["director-model","review-model"])
+    def test_coordinator_all_20_roles(self):
+        assignments = {}
+        for role in agent_roles():
+            assignments = assign_model(assignments, role, f"{role}-model")
+        plan = coordinator_plan("Coordinate task", agent_roles(), assignments)
+        self.assertEqual(len(plan), 20)
+        self.assertEqual([entry["role"] for entry in plan], agent_roles())
     def test_coordinator_missing_model(self):
         with self.assertRaises(ValueError):
             coordinator_plan("Review task",["Technical Director"],{})
@@ -207,16 +215,19 @@ class Stage9ErrorCases(unittest.TestCase):
         with patch("urllib.request.urlopen",side_effect=error):
             with self.assertRaises(AuthenticationError):
                 chat("openai","m",[{"role":"user","content":"x"}],api_key_value="k")
+        error.close()
     def test_rate_429(self):
         error=urllib.error.HTTPError("u",429,"",{},Response(b"bad"))
         with patch("urllib.request.urlopen",side_effect=error):
             with self.assertRaises(RateLimitError):
                 chat("openai","m",[{"role":"user","content":"x"}],api_key_value="k")
+        error.close()
     def test_server_500(self):
         error=urllib.error.HTTPError("u",500,"",{},Response(b"bad"))
         with patch("urllib.request.urlopen",side_effect=error):
             with self.assertRaises(AIError):
                 chat("openai","m",[{"role":"user","content":"x"}],api_key_value="k")
+        error.close()
     def test_timeout(self):
         error=urllib.error.URLError(builtins.TimeoutError())
         with patch("urllib.request.urlopen",side_effect=error):

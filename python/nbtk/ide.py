@@ -15,7 +15,7 @@ from tkinter import BOTH, END, LEFT, RIGHT, X, Y, BooleanVar, StringVar, Text, f
 from tkinter.constants import VERTICAL
 
 from .agents import agent_roles, assign_model
-from .ai import provider_names, list_models, ModelListUnsupported
+from .ai import provider_names, list_models, AIError, ModelListUnsupported
 from .ai_studio import AIStudio
 from .connection import load_key
 
@@ -68,6 +68,7 @@ class ProfessionalIde:
                      state="readonly", width=8).pack(side=RIGHT)
         ttk.Label(top, text="Theme").pack(side=RIGHT, padx=4)
         ttk.Button(top, text="Settings", command=self.workspace_settings).pack(side=RIGHT)
+        ttk.Label(top, textvariable=self.status).pack(side=RIGHT, padx=8)
 
         body = ttk.Panedwindow(self.parent, orient="horizontal")
         body.pack(fill=BOTH, expand=True, pady=6)
@@ -83,6 +84,7 @@ class ProfessionalIde:
         self.explorer = ttk.Treeview(left, show="tree")
         self.explorer.pack(fill=BOTH, expand=True)
         self.explorer.bind("<Double-1>", self._explorer_open)
+        self.explorer.bind("<<TreeviewOpen>>", self._explorer_expand)
         ttk.Button(left, text="Refresh Explorer", command=self.refresh_explorer).pack(fill=X)
         ttk.Label(left, text="GIT CHANGES", font=("TkDefaultFont", 10, "bold")).pack(anchor="w", pady=(8, 0))
         self.git = Text(left, height=8, wrap="word")
@@ -307,26 +309,42 @@ class ProfessionalIde:
         self.explorer.delete(*self.explorer.get_children())
         if not project.is_dir():
             return
-        root = self.explorer.insert("", END, text=project.name, values=(str(project),))
+        root = self.explorer.insert("", END, text=project.name,
+                                     values=(str(project), "0"))
         self._populate_tree(root, project, 0)
         self.explorer.item(root, open=True)
 
     def _populate_tree(self, node, path, depth):
-        if depth > 8:
-            return
         try:
             entries = sorted(path.iterdir(), key=lambda p: (not p.is_dir(), p.name.lower()))
         except OSError:
             return
-        for entry in entries[:500]:
+        for entry in entries:
             if entry.name in (".git", ".northbound", "__pycache__"):
                 continue
             if entry.is_symlink():
                 continue
             child = self.explorer.insert(node, END, text=entry.name,
-                                         values=(str(entry),))
+                                         values=(str(entry), str(depth + 1)))
             if entry.is_dir():
-                self._populate_tree(child, entry, depth + 1)
+                self.explorer.insert(child, END, text="Loading...",
+                                     values=("__loading__", str(depth + 1)))
+
+    def _explorer_expand(self, _event):
+        item = self.explorer.focus()
+        values = self.explorer.item(item, "values")
+        if not values:
+            return
+        children = self.explorer.get_children(item)
+        if len(children) != 1:
+            return
+        loading = self.explorer.item(children[0], "values")
+        if not loading or loading[0] != "__loading__":
+            return
+        path = Path(values[0])
+        depth = int(values[1])
+        self.explorer.delete(children[0])
+        self._populate_tree(item, path, depth)
 
     def _explorer_open(self, _event):
         item = self.explorer.focus()
@@ -393,7 +411,9 @@ class ProfessionalIde:
         query = self.search_query.get()
         if current and query:
             editor = current["editor"]
-            pos = editor.search(query, "1.0", END)
+            pos = editor.search(query, editor.index("insert"), END)
+            if not pos:
+                pos = editor.search(query, "1.0", END)
             if pos:
                 editor.tag_remove("search", "1.0", END)
                 end = f"{pos}+{len(query)}c"
@@ -672,6 +692,16 @@ class ProfessionalIde:
                 "NORTHBOUND", "Send this prompt and selected project context to external provider?"):
             return
         self.ai.cancel.clear()
+        current = self._current()
+        context = ""
+        if current:
+            editor = current["editor"]
+            selected = editor.get("sel.first", "sel.last") if editor.tag_ranges("sel") else ""
+            content = selected or editor.get("1.0", END)
+            if content.strip():
+                label = current["path"] or "Untitled"
+                context = f"Current IDE context ({label}):\n{content[:12000]}"
+                self.ai.add_context(context)
 
         def delta(value):
             self.root.after(0, lambda: self.ai_chat.insert(END, value))
@@ -683,7 +713,7 @@ class ProfessionalIde:
                                         api_key_value=load_key("NORTHBOUND-AI", self.provider.get()),
                                         on_delta=delta)
                 self.root.after(0, lambda: self.ai_chat.insert(END, f"\n{response}\n"))
-            except Exception as exc:
+            except (AIError, OSError, ValueError) as exc:
                 self.root.after(0, lambda: self.ai_chat.insert(END, f"\nERROR: {exc}\n"))
         self.ai_chat.insert(END, f"\nUSER: {text}\nASSISTANT: ")
         threading.Thread(target=worker, daemon=True).start()
