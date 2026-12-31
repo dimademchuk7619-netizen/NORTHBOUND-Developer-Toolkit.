@@ -31,6 +31,24 @@ KEYWORDS = {
            "typedef typename union unsigned using virtual void volatile while",
 }
 
+UNSAFE_TERMINAL_PATTERNS = (
+    r"(^|[;&|]\s*)(rm\s+-rf\s+(/|~|\$HOME|/home|/workspaces))",
+    r"(^|[;&|]\s*)(sudo\s+rm\s+-rf)",
+    r"(^|[;&|]\s*)(del\s+/[fsq].*[a-z]:\\)",
+    r"(^|[;&|]\s*)(format\s+[a-z]:)",
+    r"(^|[;&|]\s*)(mkfs)",
+    r"(^|[;&|]\s*)(shutdown|reboot|diskpart)",
+    r"(^|[;&|]\s*)(reg\s+delete)",
+    r"(curl|wget)\s+[^|]*\|\s*(sh|bash|zsh|powershell|pwsh)",
+    r"(powershell|pwsh).*(-enc|-encodedcommand)",
+    r"(bash|sh|zsh)\s+-c",
+)
+
+
+def unsafe_terminal_command(command: str) -> bool:
+    lower = command.lower()
+    return any(re.search(pattern, lower, re.IGNORECASE) for pattern in UNSAFE_TERMINAL_PATTERNS)
+
 
 class ProfessionalIde:
     def __init__(self, parent, root, project_var, status_var=None):
@@ -565,13 +583,17 @@ class ProfessionalIde:
         project = self.project.get()
         if not command or not project:
             return
+        if unsafe_terminal_command(command):
+            messagebox.showerror("NORTHBOUND", "Unsafe terminal command blocked")
+            return
         if not messagebox.askyesno("NORTHBOUND", f"Run this command in project folder?\n\n{command}"):
             return
         self.terminal.insert(END, f"\n$ {command}\n")
 
         def worker():
             try:
-                proc = subprocess.Popen(command, cwd=project, shell=True,
+                argv = shlex.split(command, posix=os.name != "nt")
+                proc = subprocess.Popen(argv, cwd=project, shell=False,
                                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                         text=True)
                 assert proc.stdout

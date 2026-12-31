@@ -29,7 +29,7 @@ The Stage 11 branch must be based on the fetched `origin/main` that points to th
 | 1. AI providers | Partial / blocked for real API | Official endpoints checked; 105 mock suite tests passed; real paid APIs require explicit permission and keys |
 | 2. Multi-agent system | Complete (local validation) | 20 roles; different-model assignment tests; controlled handoff; request/time/iteration limits; confirmation/backup apply |
 | 3. Professional IDE | Complete (local validation) | Editor/tabs/search/highlight/Git/diff/explorer/themes smoke; async local session checkpoints and restart restore |
-| 4. Security | Not started | API key protection, traversal/symlink/injection/command safety, external transfer confirmation |
+| 4. Security | Complete (local validation) | API key/traversal/symlink/injection/command audit; external confirmation; backup verify; dependency audit |
 | 5. Unreal Engine / Blender | Not started | Real editor validation only if editors are available |
 | 6. Performance | Not started | RAM/CPU, large-project indexing, i5-13420H profile/validation |
 | 7. Open source readiness | Not started | English/Ukrainian README, honest limits, impact/support application materials |
@@ -125,3 +125,21 @@ The Stage 11 branch must be based on the fetched `origin/main` that points to th
   checkpointing preserves unsaved text even when autosave is disabled.
 - A reproducible GUI hang was not observed in the current local smoke/IDE
   tests. No GUI hang was claimed as fixed without a reproducible case.
+
+## Security Audit
+
+- API keys use optional keyring secure storage plus explicit environment
+  access. No secret value was committed to Git, logs, reports or progress.
+- Professional IDE/GUI external sends require explicit confirmation.
+- Direct `chat()`/`AIStudio.send()` library calls remain code-level APIs;
+  embedding applications must enforce confirmation at their boundary.
+- Path traversal/symlink tests and backup `verify`/restore tests exist.
+- Prompt-injection markers are advisory warnings, not a complete defense.
+- Integrated terminal `shell=True` was removed; commands use `shlex.split`
+  and `shell=False`, with unsafe command denylist and confirmation.
+- `pip-audit` declared dependencies: no known vulnerabilities.
+- Full installed environment: 3 findings (bleach no fix; soupsieve/tornado
+  fixes available). These are development-environment packages not declared
+  runtime dependencies.
+- Real provider credentials, Windows ACL, malicious prompt corpus, complete
+  command bypass corpus and real editors remain unavailable/not verified.
