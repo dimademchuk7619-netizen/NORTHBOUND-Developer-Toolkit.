@@ -1,6 +1,25 @@
 # Changelog
 
-## 1.0.0rc1 (unreleased)
+## 1.0.0rc2 (unreleased)
+
+### Added
+- Professional branding assets and English/Ukrainian README.
+- TOML configuration, structured JSON Lines logging, JSON/CSV report export.
+- Asset inventory command.
+- Responsive autonomous dashboard with themes, filters, category labels, statistics chart, and mobile layout.
+- Open-source Code of Conduct and Roadmap.
+
+### Fixed
+- Hardened manifest SHA-256, size, path, directory and duplicate validation.
+- Config errors are reported without traceback.
+- Setuptools license metadata uses SPDX string and license-files.
+
+### Changed
+- Target version is 1.0.0rc2.
+- Python 3.10 TOML support uses conditional tomli dependency.
+- CLI configuration can control texture budget, texture size, shadow and material limits.
+
+## 1.0.0rc1
 
 ### Added
 - CLI: audit, duplicates, textures, analyze, backup, verify, restore, dashboard, --copy.

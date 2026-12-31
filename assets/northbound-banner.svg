@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="350" viewBox="0 0 1200 350" role="img" aria-labelledby="title desc">
+  <title id="title">NORTHBOUND Developer Toolkit</title><desc id="desc">Professional GitHub banner for NORTHBOUND Developer Toolkit</desc>
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#07121e"/><stop offset=".55" stop-color="#102b42"/><stop offset="1" stop-color="#07121e"/></linearGradient><linearGradient id="arrow" x2="1" y2="1"><stop stop-color="#39d0ff"/><stop offset="1" stop-color="#315efb"/></linearGradient></defs>
+  <rect width="1200" height="350" fill="url(#bg)"/>
+  <g opacity=".18" stroke="#39d0ff"><path d="M0 300 1200 50M0 230 1200 -20M0 70 1200 320"/></g>
+  <circle cx="190" cy="175" r="112" fill="#08131d" stroke="#39d0ff" stroke-width="5"/>
+  <circle cx="190" cy="175" r="83" fill="none" stroke="#6a7890" stroke-width="2"/>
+  <path d="M190 70 223 169 190 153 157 169Z" fill="url(#arrow)"/>
+  <path d="M190 280 157 181 190 197 223 181Z" fill="#526478"/>
+  <circle cx="190" cy="175" r="12" fill="#fff"/>
+  <text x="350" y="145" fill="#fff" font-family="Arial,sans-serif" font-size="58" font-weight="700">NORTHBOUND</text>
+  <text x="354" y="205" fill="#39d0ff" font-family="Arial,sans-serif" font-size="30" font-weight="600">DEVELOPER TOOLKIT</text>
+  <text x="354" y="248" fill="#a8bdd0" font-family="Arial,sans-serif" font-size="19">AUDIT • ANALYZE • BACKUP • COMPARE • DASHBOARD</text>
+</svg>

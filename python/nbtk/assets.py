@@ -36,3 +36,33 @@ def find_duplicates(root, errors=None):
             if len(names) > 1:
                 result.append({"sha256": sha, "bytes_per_file": size, "files": sorted(names)})
     return result
+
+
+def inventory(root, errors=None):
+    """Build a read-only asset inventory grouped by extension and category."""
+    root = Path(root).resolve()
+    if not root.is_dir():
+        raise ValueError("Directory does not exist")
+    categories = {
+        "texture": {".png", ".jpg", ".jpeg", ".tga", ".tif", ".tiff", ".exr"},
+        "audio": {".wav", ".mp3", ".ogg", ".flac"},
+        "model": {".fbx", ".obj", ".gltf", ".glb", ".blend"},
+        "unreal": {".uasset", ".umap", ".uproject"},
+        "document": {".md", ".txt", ".json", ".csv", ".toml"},
+    }
+    counts, bytes_by_category, extensions = {}, {}, {}
+    for path in iter_files(root, excluded=frozenset(), errors=errors):
+        try:
+            size = path.stat().st_size
+        except OSError as exc:
+            if errors is None:
+                raise
+            errors.append(str(exc))
+            continue
+        ext = path.suffix.lower() or "(none)"
+        extensions[ext] = extensions.get(ext, 0) + 1
+        category = next((name for name, suffixes in categories.items() if ext in suffixes), "other")
+        counts[category] = counts.get(category, 0) + 1
+        bytes_by_category[category] = bytes_by_category.get(category, 0) + size
+    return {"file_count": sum(counts.values()), "categories": counts,
+            "bytes_by_category": bytes_by_category, "extensions": dict(sorted(extensions.items()))}
