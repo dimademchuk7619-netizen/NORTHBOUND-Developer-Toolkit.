@@ -4,11 +4,10 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
         python-version: ['3.10', '3.12']
     steps:
       - uses: actions/checkout@v5
@@ -22,4 +21,32 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Stage 3 tests
         working-directory: source/python
+        run: python -m unittest discover -s tests -v
+  test-windows:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.10', '3.12']
+    steps:
+      - name: Clone outside workspace
+        shell: pwsh
+        working-directory: ${{ runner.temp }}
+        run: |
+          git clone "https://github.com/$env:GITHUB_REPOSITORY.git" nb
+          if ($LASTEXITCODE) { exit 1 }
+          git -C nb fetch origin $env:GITHUB_SHA
+          if ($LASTEXITCODE) { exit 1 }
+          git -C nb checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE) { exit 1 }
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Legacy tests
+        shell: pwsh
+        working-directory: ${{ runner.temp }}/nb
+        run: python -m unittest discover -s tests -v
+      - name: Stage 3 tests
+        shell: pwsh
+        working-directory: ${{ runner.temp }}/nb/python
         run: python -m unittest discover -s tests -v
