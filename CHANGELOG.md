@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.0rc7 (unreleased)
+
+### Added
+- Professional Stage 10.2 developer IDE with project explorer, multi-tab editor,
+  syntax highlighting, global search, Git integration/diff viewer, terminal,
+  AI Studio, 20 agent roles, SQLite project memory, incremental indexing and
+  background workers.
+- New/close tab controls, clickable global search results, untracked-file diff,
+  workspace settings reload, symlink-safe explorer and stale-index cleanup.
+
+### Changed
+- Target version is 1.0.0rc7.
+- Full project search and incremental indexing no longer stop at the prior
+  2000-file/5000-file caps.
+
 ## 1.0.0rc6 (unreleased)
  - Multi-provider AI adapter and AI Studio.
  - GPT/Claude/Gemini collaboration, workflow stages, Project Memory.
