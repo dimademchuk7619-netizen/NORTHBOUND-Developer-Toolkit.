@@ -169,6 +169,7 @@ class ProfessionalIde:
         tab = ttk.Frame(self.tabs)
         editor = Text(tab, wrap="none", undo=True, maxundo=-1)
         lines = Text(tab, width=5, takefocus=0, wrap="none")
+        self._configure_editor(editor, lines)
         lines.pack(side=LEFT, fill=Y)
         editor.pack(side=RIGHT, fill=BOTH, expand=True)
         editor.bind("<<Modified>>", lambda _e, e=editor, l=lines: self._modified(e, l))
@@ -216,6 +217,27 @@ class ProfessionalIde:
             self._new_tab(str(self._safe_path(path)))
         except (OSError, PermissionError) as exc:
             messagebox.showerror("NORTHBOUND", str(exc))
+
+    def _configure_editor(self, editor, lines=None):
+        theme = getattr(self, "theme", None)
+        dark = theme.get() == "dark" if theme is not None else True
+        bg = "#101820" if dark else "#f4f6f8"
+        fg = "#e7edf3" if dark else "#17202a"
+        editor.configure(bg=bg, fg=fg, insertbackground=fg,
+                         selectbackground="#355070" if dark else "#b8d7ff")
+        colors = {
+            "keyword": "#79c0ff" if dark else "#005cc5",
+            "string": "#a5d6ff" if dark else "#032f62",
+            "comment": "#8b949e" if dark else "#6a737d",
+            "number": "#d2a8ff" if dark else "#005cc5",
+            "search": "#39d0ff" if dark else "#005cc5",
+        }
+        for tag, color in colors.items():
+            editor.tag_configure(tag, foreground=color)
+        editor.tag_configure("search", background="#355070" if dark else "#d8eaff")
+        if lines is not None:
+            lines.configure(bg=bg, fg="#8b949e" if dark else "#6a737d",
+                            insertbackground=fg)
 
     def _current(self):
         tab = self.tabs.select()
@@ -393,7 +415,7 @@ class ProfessionalIde:
 
     def global_search(self):
         query = self.search_query.get().strip()
-        project = Path(self.project.get())
+        project = Path(self.project.get()).resolve()
         if not query or not project.is_dir():
             return
         if self._global_window and self._global_window.winfo_exists():
@@ -403,34 +425,32 @@ class ProfessionalIde:
             self._global_window = __import__("tkinter").Toplevel(self.root)
             self._global_window.title("Global Project Search")
             self._global_results = Text(self._global_window, wrap="word")
+            self._configure_editor(self._global_results)
             self._global_results.pack(fill=BOTH, expand=True)
         results = self._global_results
         results.insert(END, "Searching...\n")
 
         def worker():
             found = []
-            for root, dirs, files in os.walk(project):
-                dirs[:] = [d for d in dirs if d not in (".git", ".northbound", "__pycache__")]
-                for name in files:
-                    path = Path(root) / name
-                    try:
-                        if path.stat().st_size > 2_000_000:
-                            continue
-                        text = path.read_text(encoding="utf-8", errors="replace")
-                    except OSError:
+            for path in self._iter_project_files(project):
+                try:
+                    if path.stat().st_size > 2_000_000:
                         continue
-                    for line_no, line in enumerate(text.splitlines(), 1):
-                        if query.lower() in line.lower():
-                            found.append((path, line_no, line.strip()))
+                    text = path.read_text(encoding="utf-8", errors="replace")
+                except OSError:
+                    continue
+                for line_no, line in enumerate(text.splitlines(), 1):
+                    if query.lower() in line.lower():
+                        found.append((path, line_no, line.strip()))
 
             def render():
                 results.delete("1.0", END)
                 if not found:
                     results.insert(END, "No matches")
                     return
-                for path, line_no, line in found:
+                for index, (path, line_no, line) in enumerate(found):
                     rel = path.relative_to(project).as_posix()
-                    tag = f"result-{len(results.tag_names())}"
+                    tag = f"result-{index}"
                     start = results.index(END)
                     results.insert(END, f"{rel}:{line_no}: {line}\n")
                     end = results.index(END)
@@ -514,6 +534,7 @@ class ProfessionalIde:
         win = __import__("tkinter").Toplevel(self.root)
         win.title(f"Diff: {safe.name}")
         diff = Text(win, wrap="none")
+        self._configure_editor(diff)
         diff.pack(fill=BOTH, expand=True)
         diff.insert(END, result.stdout or "No diff against HEAD")
 
@@ -541,7 +562,7 @@ class ProfessionalIde:
         threading.Thread(target=worker, daemon=True).start()
 
     def index_project(self):
-        project = Path(self.project.get())
+        project = Path(self.project.get()).resolve()
         if not project.is_dir():
             return
         db = project / ".northbound" / "project-memory.sqlite"
@@ -556,27 +577,24 @@ class ProfessionalIde:
             count = 0
             seen = set()
             try:
-                for root, dirs, files in os.walk(project):
-                    dirs[:] = [d for d in dirs if d not in (".git", ".northbound", "__pycache__")]
-                    for name in files:
-                        if self.cancel.is_set():
-                            return
-                        path = Path(root) / name
-                        try:
-                            rel = path.relative_to(project).as_posix()
-                            seen.add(rel)
-                            stat = path.stat()
-                            if stat.st_size > 5_000_000:
-                                conn.execute("DELETE FROM project_index WHERE path=?", (rel,))
-                                continue
-                            row = conn.execute("SELECT mtime,size FROM project_index WHERE path=?", (rel,))
-                            old = row.fetchone()
-                            if old != (stat.st_mtime, stat.st_size):
-                                conn.execute("INSERT OR REPLACE INTO project_index(path,mtime,size) VALUES(?,?,?)",
-                                             (rel, stat.st_mtime, stat.st_size))
-                            count += 1
-                        except OSError:
+                for path in self._iter_project_files(project):
+                    if self.cancel.is_set():
+                        return
+                    try:
+                        rel = path.relative_to(project).as_posix()
+                        seen.add(rel)
+                        stat = path.stat()
+                        if stat.st_size > 5_000_000:
+                            conn.execute("DELETE FROM project_index WHERE path=?", (rel,))
                             continue
+                        row = conn.execute("SELECT mtime,size FROM project_index WHERE path=?", (rel,))
+                        old = row.fetchone()
+                        if old != (stat.st_mtime, stat.st_size):
+                            conn.execute("INSERT OR REPLACE INTO project_index(path,mtime,size) VALUES(?,?,?)",
+                                         (rel, stat.st_mtime, stat.st_size))
+                        count += 1
+                    except OSError:
+                        continue
                 existing = {row[0] for row in conn.execute("SELECT path FROM project_index")}
                 conn.executemany("DELETE FROM project_index WHERE path=?",
                                  ((path,) for path in existing - seen))
@@ -587,6 +605,19 @@ class ProfessionalIde:
             finally:
                 conn.close()
         threading.Thread(target=worker, daemon=True).start()
+
+    def _iter_project_files(self, project):
+        project = Path(project).resolve()
+        excluded = {".git", ".northbound", "__pycache__"}
+        for root, dirs, files in os.walk(project, followlinks=False):
+            dirs[:] = [
+                name for name in dirs
+                if name not in excluded and not (Path(root) / name).is_symlink()
+            ]
+            for name in files:
+                path = Path(root) / name
+                if not path.is_symlink():
+                    yield path
 
     def save_memory(self):
         project = Path(self.project.get())
@@ -690,11 +721,18 @@ class ProfessionalIde:
         style.configure("TFrame", background=bg)
         style.configure("TLabel", background=bg, foreground=fg)
         style.configure("TButton", background="#223344" if dark else "#dfe6ed", foreground=fg)
+        style.configure("Treeview", background=bg, foreground=fg, fieldbackground=bg)
+        style.configure("TNotebook", background=bg)
+        style.configure("TNotebook.Tab", background=bg, foreground=fg)
         for widget in (self.ai_chat, self.ai_input, self.output, self.terminal,
                        self.problems, self.git):
             widget.configure(bg="#162330" if dark else "#ffffff",
                              fg="#e7edf3" if dark else "#17202a",
                              insertbackground=fg)
+        for data in getattr(self, "tab_data", {}).values():
+            self._configure_editor(data["editor"], data["lines"])
+        if getattr(self, "_global_results", None):
+            self._configure_editor(self._global_results)
 
     def _autosave_loop(self):
         if self.autosave.get():

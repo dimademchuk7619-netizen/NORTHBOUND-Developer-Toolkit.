@@ -80,6 +80,10 @@ class IdeBackendCases(unittest.TestCase):
                 pass
             def insert(self, *_args):
                 pass
+            def configure(self, **_kwargs):
+                pass
+            def tag_configure(self, *_args, **_kwargs):
+                pass
         status = mock.Mock(stdout="?? new.py\n", stderr="")
         diff = mock.Mock(stdout="diff --git a/new.py b/new.py\n", stderr="")
         with mock.patch("nbtk.ide.subprocess.run", side_effect=[status, diff]) as run, \
@@ -87,6 +91,24 @@ class IdeBackendCases(unittest.TestCase):
              mock.patch("nbtk.ide.Text", return_value=Diff()):
             self.ide.git_diff_current()
         self.assertIn("--no-index", run.call_args_list[1].args[0])
+
+    def test_iter_project_files_skips_symlinks(self):
+        project = Path(self.temp.name)
+        (project / "src").mkdir()
+        (project / "src" / "main.py").write_text("print('ok')", encoding="utf-8")
+        outside = project.parent / "outside-stage10-symlink.py"
+        outside.write_text("outside", encoding="utf-8")
+        link = project / "src" / "escape.py"
+        try:
+            link.symlink_to(outside)
+        except OSError:
+            outside.unlink()
+            self.skipTest("Symlink creation unavailable")
+        try:
+            files = list(self.ide._iter_project_files(project))
+            self.assertEqual(files, [project.resolve() / "src" / "main.py"])
+        finally:
+            outside.unlink()
 
 
 class IdeGuiSmokeCases(unittest.TestCase):
