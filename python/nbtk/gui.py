@@ -17,6 +17,7 @@ from .collaboration import collaborate
 from .workflow import stage_prompt, STAGES
 from .agents import agent_roles, assign_model
 from .project_intelligence import project_context, preview_payload
+from .ide import ProfessionalIde
 
 
 class NorthboundGui:
@@ -62,7 +63,7 @@ class NorthboundGui:
         ttk.Label(sidebar, text="NORTHBOUND", font=("TkDefaultFont", 18, "bold")).pack(pady=(8, 24))
         for name, view in (
             ("Dashboard", "dashboard"), ("AI Studio", "ai"), ("Asset Browser", "assets"),
-            ("Backup Manager", "backup"), ("Settings", "settings"),
+            ("Professional IDE", "ide"), ("Backup Manager", "backup"), ("Settings", "settings"),
         ):
             ttk.Button(sidebar, text=name, command=lambda v=view: self.show(v)).pack(fill=X, pady=4)
         ttk.Label(sidebar, text="Profile").pack(anchor="w", pady=(24, 4))
@@ -77,15 +78,20 @@ class NorthboundGui:
         ttk.Entry(project, textvariable=self.project).pack(side=LEFT, fill=X, expand=True, padx=8)
         ttk.Button(project, text="Browse", command=self.pick_project).pack(side=LEFT)
         self.views = {}
-        for name in ("dashboard", "ai", "assets", "backup", "settings"):
+        for name in ("dashboard", "ai", "assets", "ide", "backup", "settings"):
             frame = ttk.Frame(main)
             self.views[name] = frame
         self._dashboard_view()
         self._ai_studio_view()
         self._assets_view()
+        self._ide_view()
         self._backup_view()
         self._settings_view()
         self.show("dashboard")
+
+    def _ide_view(self):
+        self.professional_ide = ProfessionalIde(
+            self.views["ide"], self.root, self.project, self.status)
 
     def _dashboard_view(self):
         f = self.views["dashboard"]

@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./actions/workflows/tests.yml"><img src="https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./actions/workflows/tests.yml/badge.svg?branch=main" alt="CI"></a>
-  <a href="https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./releases"><img src="https://img.shields.io/badge/version-1.0.0rc6-blue.svg" alt="Version 1.0.0rc6"></a>
+  <a href="https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./releases"><img src="https://img.shields.io/badge/version-1.0.0rc7-blue.svg" alt="Version 1.0.0rc7"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12-3776ab.svg" alt="Python 3.10 to 3.12">
   <img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows-lightgrey.svg" alt="Linux and Windows">
@@ -14,7 +14,7 @@
 
 NORTHBOUND is an open-source, MIT-licensed toolkit for read-only project auditing, asset inventory, duplicate detection, texture budgeting, geometry/material/lighting analysis, safe backup and restore, BEFORE/AFTER comparison, and autonomous HTML dashboards.
 
-> **Release candidate:** Version 1.0.0rc6 is not a stable release. Real Unreal Engine and Blender runtime testing has not yet been performed.
+> **Release candidate:** Version 1.0.0rc7 is not a stable release. Real Unreal Engine and Blender runtime testing has not yet been performed.
 
 ## Installation
 
@@ -56,6 +56,27 @@ nbtk benchmark /path/to/Project --repeats 3
 
 All commands emit JSON to stdout. `--copy` copies the result or error to the clipboard when supported. `--log-file` writes structured JSON Lines events.
 
+## Stage 10.3 production validation
+
+RC7 includes the Professional IDE, 8-provider mock API integration, 20-agent
+coordination planning, SQLite project memory, Git/diff, project indexing,
+security boundaries and Xvfb GUI smoke validation.
+
+Current local validation:
+
+- Full Python regression: 473 tests, 0 failures/errors, 3 skipped.
+- Stage 10 IDE: 9 tests, GUI smoke passed under Xvfb.
+- 8 AI providers: mock API integration tests passed for OpenAI, Anthropic,
+  Gemini, DeepSeek, Qwen, OpenRouter, Ollama and OpenAI-compatible.
+- 20 agent roles: all roles assigned and coordinated in one bounded plan.
+- 10k-file incremental index: 10000 files indexed in 0.422 seconds;
+  process max RSS 33356 KB.
+- Real screenshot: `docs/screenshots/stage10.3-ide-xvfb.png` (1400x900).
+
+Mock API tests do not verify real provider credentials or live network
+connections. Real Unreal Engine and Blender runtime testing remains outside
+this validation.
+
 ## Configuration
 
 Create `northbound.toml`:
@@ -90,6 +111,7 @@ The dashboard is a single offline HTML file. It has light/dark themes, responsiv
 - [Security](SECURITY.md)
 - [Roadmap](ROADMAP.md)
 - [Changelog](CHANGELOG.md)
+- [Stage 10.3 validation report](docs/STAGE10_3_VALIDATION.md)
 - [Українська версія README](README.uk.md)
 
 ## Important limitations

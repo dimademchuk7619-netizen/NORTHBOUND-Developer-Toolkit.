@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.0.0rc7 (unreleased)
+
+### Added
+- Professional Stage 10.2 developer IDE with project explorer, multi-tab editor,
+  syntax highlighting, global search, Git integration/diff viewer, terminal,
+  AI Studio, 20 agent roles, SQLite project memory, incremental indexing and
+  background workers.
+- New/close tab controls, clickable global search results, untracked-file diff,
+  workspace settings reload, symlink-safe explorer and stale-index cleanup.
+
+### Changed
+- Target version is 1.0.0rc7.
+- Full project search and incremental indexing no longer stop at the prior
+  2000-file/5000-file caps.
+
+### Stage 10.3 production validation
+- Lazy project explorer removes the prior 500-entry-per-directory and depth-8
+  limits; directories load on demand and symlinks are excluded.
+- AI Send now includes selected text or current editor context after explicit
+  external-send confirmation.
+- Find advances to the next match and wraps to the first match.
+- Visible status label, themed editor/line-number widgets and SQLite Memory
+  save/load test added.
+- 8-provider mock API matrix, all 20 agent roles in a bounded coordination plan,
+  Xvfb GUI smoke and real 1400x900 IDE screenshot validation.
+- Full Python regression: 473 tests, 0 failures/errors, 3 skipped.
+- 10k-file incremental index: 10000 files in 0.422 seconds; process max RSS
+  33356 KB. Real provider credentials/live connections remain unverified.
+
 ## 1.0.0rc6 (unreleased)
  - Multi-provider AI adapter and AI Studio.
  - GPT/Claude/Gemini collaboration, workflow stages, Project Memory.
