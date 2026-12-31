@@ -1,5 +1,4 @@
 title: "[Feedback] "
-labels: ["feedback"]
 body:
   - type: textarea
     id: feedback

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="NORTHBOUND Developer Toolkit v1.0.0rc8 — open-source local auditing, inventory, backup and dashboard tools for Unreal Engine and Blender projects.">
+  <title>NORTHBOUND Developer Toolkit</title>
+  <style>
+    :root { color-scheme: dark; --bg:#07111f; --panel:#0d1b2a; --line:#1d3448; --text:#e6f0f7; --muted:#99aec0; --accent:#55d6be; --blue:#66a3ff; --warn:#f4c95d; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,Segoe UI,Arial,sans-serif; background:radial-gradient(circle at 70% 0%,#12304b 0,#07111f 38%); color:var(--text); line-height:1.55; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header,main,footer { width:min(1120px,calc(100% - 32px)); margin:auto; }
+    header { padding:26px 0; display:flex; justify-content:space-between; align-items:center; gap:20px; }
+    nav { display:flex; flex-wrap:wrap; gap:18px; }
+    .logo { font-weight:800; letter-spacing:.08em; color:#fff; }
+    .hero { padding:70px 0 55px; display:grid; grid-template-columns:1.35fr .65fr; gap:48px; align-items:center; }
+    h1 { font-size:clamp(2.5rem,6vw,5.2rem); line-height:.98; margin:0 0 24px; letter-spacing:-.045em; }
+    h2 { font-size:clamp(1.7rem,3vw,2.7rem); margin-top:0; }
+    h3 { margin-top:0; }
+    .lead { font-size:1.22rem; color:#bed0dc; max-width:760px; }
+    .pill { display:inline-block; border:1px solid var(--line); background:#0b1825; color:var(--warn); padding:7px 12px; border-radius:999px; font-size:.83rem; font-weight:700; }
+    .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:28px; }
+    .button { display:inline-block; padding:12px 18px; border-radius:8px; background:var(--accent); color:#06120f; font-weight:800; }
+    .button.secondary { background:transparent; color:var(--text); border:1px solid var(--line); }
+    .panel { background:rgba(13,27,42,.92); border:1px solid var(--line); border-radius:14px; padding:24px; }
+    .terminal { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:.88rem; color:#c6d6e2; white-space:pre-wrap; }
+    .terminal .prompt { color:var(--accent); }
+    section { padding:48px 0; }
+    .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+    .card { background:rgba(13,27,42,.78); border:1px solid var(--line); border-radius:12px; padding:22px; }
+    .card p { color:var(--muted); }
+    .status { border-left:4px solid var(--warn); }
+    .status strong { color:var(--warn); }
+    .docs { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+    .docs a { display:block; padding:14px 16px; background:#0b1825; border:1px solid var(--line); border-radius:8px; }
+    code { background:#07111f; border:1px solid var(--line); padding:2px 5px; border-radius:4px; }
+    footer { border-top:1px solid var(--line); padding:28px 0 45px; color:var(--muted); }
+    @media(max-width:850px) { .hero { grid-template-columns:1fr; padding-top:45px; } .grid { grid-template-columns:1fr 1fr; } }
+    @media(max-width:560px) { header { align-items:flex-start; flex-direction:column; } .grid,.docs { grid-template-columns:1fr; } nav { gap:12px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="logo" href="#">NORTHBOUND</a>
+    <nav aria-label="Primary">
+      <a href="#features">Features</a>
+      <a href="#quick-start">Quick Start</a>
+      <a href="#docs">Docs</a>
+      <a href="#status">RC8 status</a>
+      <a href="https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./discussions">Discussions</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div>
+        <span class="pill">Release candidate v1.0.0rc8</span>
+        <h1>Local project intelligence for Unreal and Blender.</h1>
+        <p class="lead">Open-source, MIT-licensed auditing, asset inventory, duplicate detection, texture budgeting, safe backup/restore, BEFORE/AFTER comparison and standalone offline dashboards.</p>
+        <div class="actions">
+          <a class="button" href="https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./releases/tag/v1.0.0rc8">Get RC8</a>
+          <a class="button secondary" href="https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit.">View source</a>
+          <a class="button secondary" href="https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./blob/main/docs/install.md">Installation</a>
+        </div>
+      </div>
+      <div class="panel terminal"><span class="prompt">$</span> python -m pip install .
+<span class="prompt">$</span> nbtk --version
+nbtk 1.0.0rc8
+<span class="prompt">$</span> nbtk health demo_project
+<span class="prompt">$</span> nbtk advanced demo_project --profile MEDIUM
+<span class="prompt">$</span> nbtk dashboard demo_report.json -o demo.html</div>
+    </section>
+
+    <section id="features">
+      <h2>Built for trusted local workflows</h2>
+      <div class="grid">
+        <article class="card"><h3>Read-only auditing</h3><p>Health, asset count, inventory, duplicates, texture budgets and advanced heuristics. Normal audit commands do not delete files.</p></article>
+        <article class="card"><h3>Safe backup</h3><p>Atomic staged backup, SHA-256 manifest, verification and restore into a new destination. Close the editor before backup.</p></article>
+        <article class="card"><h3>Offline dashboard</h3><p>Single self-contained HTML file with responsive layout, filtering, recommendations and no external CDN.</p></article>
+        <article class="card"><h3>Editor reports</h3><p>Trusted Unreal Editor level script and Blender scene audit script produce JSON for detailed geometry/material/lighting analysis.</p></article>
+        <article class="card"><h3>Developer IDE</h3><p>Project explorer, editor, Git/diff, terminal, AI Studio, 20-agent planning, project memory and incremental indexing.</p></article>
+        <article class="card"><h3>Local-first</h3><p>Core workflows run locally. External AI adapters are optional and require credentials plus explicit UI confirmation.</p></article>
+      </div>
+    </section>
+
+    <section id="quick-start">
+      <h2>Quick Start</h2>
+      <div class="grid">
+        <article class="card"><h3>1. Install</h3><p>Use Python 3.10-3.12 in a virtual environment.</p><code>python -m pip install .</code></article>
+        <article class="card"><h3>2. Run safe demo</h3><p>The demo contains placeholder text files, not a real Unreal project.</p><code>nbtk health demo_project</code></article>
+        <article class="card"><h3>3. Compare output</h3><p>Run the reproducible demo checker from the checkout.</p><code>python demo_project/run_demo.py --check</code></article>
+      </div>
+    </section>
+
+    <section id="status" class="panel status">
+      <h2>RC8 release status</h2>
+      <p><strong>Not a stable release.</strong> Real Unreal Engine and Blender runtime verification has not yet been performed. Stable 1.0.0 must not be published until both editor runtimes are verified.</p>
+      <p>Binary <code>.uasset</code> and <code>.umap</code> files are not parsed. Health scores and texture estimates are heuristics, not engine measurements. Real paid AI tests require explicit permission and credentials.</p>
+      <p>No user/download/star/review statistics are claimed.</p>
+    </section>
+
+    <section id="docs">
+      <h2>Documentation</h2>
+      <div class="docs">
+        <a href="https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./blob/main/docs/install.md">Installation guide</a>
+        <a href="https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./blob/main/QUICK_START.md">Quick Start</a>
+        <a href="https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./blob/main/docs/cli.md">CLI reference</a>
+        <a href="https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./blob/main/docs/ide.md">Professional IDE</a>
+        <a href="https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./blob/main/docs/gui.md">Desktop GUI</a>
+        <a href="https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./blob/main/docs/unreal-editor.md">Unreal Editor audit</a>
+        <a href="https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./blob/main/docs/blender.md">Blender scene audit</a>
+        <a href="https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./blob/main/docs/faq.md">FAQ</a>
+        <a href="https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./blob/main/docs/feedback.md">Feedback</a>
+        <a href="https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./blob/main/SECURITY.md">Security</a>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <p>NORTHBOUND Developer Toolkit — MIT licensed open source. RC8 is a pre-release.</p>
+    <p>Source, releases, issues and Discussions are hosted on GitHub.</p>
+  </footer>
+</body>
+</html>
