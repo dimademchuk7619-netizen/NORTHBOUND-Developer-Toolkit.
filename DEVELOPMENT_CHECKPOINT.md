@@ -18,6 +18,7 @@ Use this file to resume Stage 12 after closing Copilot or the current session.
 - `81039f7` — GitHub Pages/community/recovery checkpoint
 - `1f7a7bd` — checkpoint update with Pages commit
 - `08236e6` — final Ukrainian report and recovery checkpoint
+- `e1f8117` — isolated audit clarification and checkpoint correction
 
 ## Completed work
 
@@ -36,9 +37,9 @@ Use this file to resume Stage 12 after closing Copilot or the current session.
 
 1. Run `git status`, `git rev-parse HEAD` and confirm the branch.
 2. Review current diff.
-3. Enable GitHub Discussions in repository Settings.
-4. Enable GitHub Pages Source: GitHub Actions.
-5. Merge the Pages workflow to default branch, then run Deploy GitHub Pages.
+3. Enable GitHub Discussions in Settings → General → Features.
+4. Enable GitHub Pages Settings → Pages → Source: GitHub Actions.
+5. Run Deploy GitHub Pages on branch main.
 6. Run exact Stage 12 Windows EXE workflow with a token that permits actions write.
 7. Run real Unreal Engine and Blender runtime verification.
 8. Update this checkpoint with the exact final commit ID.
@@ -79,6 +80,12 @@ gh run list --limit 20
 ## Final validation snapshot
 
 - GitHub Python CI run 53035075683 exact commit 08236e6: success.
+- Correction push CI 53035690968 exact commit e1f8117: success 6/6.
+- Correction PR CI 53035712465 exact commit e1f8117: success 6/6.
+- PR #10 merged merge commit 445504a.
+- Main CI 53035895836 exact merge commit 445504a: success 6/6.
+- Pages run 53035895859 exact merge commit 445504a: failure.
+- Pages failure: configure-pages Get Pages site failed 404; Pages not configured.
 - 6 jobs: Linux/Windows Python 3.10/3.11/3.12.
 - Local legacy: 5 tests OK.
 - Local Stage 3: 479 tests OK, skipped=3.
@@ -88,8 +95,32 @@ gh run list --limit 20
 - benchmark: 64 files, 4096 bytes/file, 3 repeats, 4 workers.
 - Windows EXE exact branch: blocked by 403 token.
 - Pages/Discussions: manual owner settings required.
-- Current exact branch commit: `08236e6` at checkpoint creation.
+- Current exact branch commit: `e1f8117` at checkpoint creation.
 - After any subsequent commit, run `git rev-parse HEAD`.
+
+## Manual Pages / Discussions instructions
+
+### Pages
+
+1. Repository Settings → Pages.
+2. Build and deployment → Source: GitHub Actions.
+3. Save/Apply.
+4. Actions → General → Workflow permissions: allow workflow-level
+   `pages: write` and `id-token: write`; workflow YAML already declares them.
+5. Actions → Deploy GitHub Pages → Run workflow → branch main.
+6. Verify URL:
+   `https://dimademchuk7619-netizen.github.io/NORTHBOUND-Developer-Toolkit./`.
+7. Verify product page and links.
+
+### Discussions
+
+1. Repository Settings → General → Features.
+2. Enable Discussions checkbox.
+3. Save.
+4. Discussions → Categories.
+5. Create/verify Q&A, Ideas, Show and tell, Feedback.
+6. Verify:
+   `https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./discussions`.
 
 ## Final report rule
 
