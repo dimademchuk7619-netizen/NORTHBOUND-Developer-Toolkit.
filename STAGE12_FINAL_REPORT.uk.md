@@ -25,8 +25,14 @@ Stage 12 підготував RC8 для професійного публічн
 - branch: `feature/stage12-public-launch`
 - RC8 tag/release: `v1.0.0rc8`
 - RC8 target commit: `74d9711ac15bf0bb05d7d5ca8f7fcceea8b585de`
-- CI exact commit: `08236e6054fe5e61aa1845a7aea420c89a97b581`
-- GitHub CI run: `53035075683`
+- Branch CI exact commit: `08236e6054fe5e61aa1845a7aea420c89a97b581`
+- Branch CI run: `53035075683`
+- Correction commit: `e1f8117070b9246fc84b16c4476cded625cc8892`
+- Correction push CI: `53035690968`
+- Correction PR CI: `53035712465`
+- PR #10 merge commit: `445504a770f75758ba2601af6675402de3ef67e1`
+- Main CI run: `53035895836`
+- Pages failure run: `53035895859`
 - CI URL:
   https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./actions/runs/53035075683
 
@@ -37,6 +43,7 @@ Stage 12 підготував RC8 для професійного публічн
 - `81039f7` — GitHub Pages/community/recovery checkpoint
 - `1f7a7bd` — checkpoint update with Pages commit
 - `08236e6` — final Ukrainian report and recovery checkpoint
+- `e1f8117` — isolated audit clarification and checkpoint correction
 
 Exact current commit після наступного commit визначається через
 `git rev-parse HEAD`.
@@ -55,6 +62,17 @@ Push-trigger `Python tests` для exact commit `08236e6` завершився s
 - test-windows (3.12): success
 
 У test (3.10) був warning про timeout PyPI retry, але job завершився success.
+
+Для correction commit `e1f8117` обидва exact-commit CI runs завершилися
+success 6/6:
+
+- push run `53035690968`: 6 jobs success
+- PR run `53035712465`: 6 jobs success
+
+PR #10 merged у main merge commit
+`445504a770f75758ba2601af6675402de3ef67e1`.
+
+Main CI run `53035895836` для exact merge commit завершився success 6/6.
 
 ### Локальні тести
 
@@ -109,6 +127,18 @@ Discussion templates підготовлено. Поточний GITHUB_TOKEN п�
 repository settings update, тому `has_discussions` залишився false.
 Власник має увімкнути Discussions у Settings → General → Features.
 
+Точні кроки:
+
+1. Відкрити repository Settings.
+2. General → Features.
+3. Увімкнути Discussions checkbox.
+4. Save.
+5. Відкрити Discussions → Categories.
+6. Створити/перевірити categories: Q&A, Ideas, Show and tell, Feedback.
+7. Перевірити URL:
+   `https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./discussions`.
+8. Перевірити `.github/DISCUSSION_TEMPLATE/*.yml` на default branch main.
+
 ### GitHub Pages
 
 Product page `docs/index.html`, `.nojekyll` і workflow
@@ -123,6 +153,31 @@ default branch, бо workflow file наразі тільки на feature branch
 2. додати workflow до default branch через merge/PR;
 3. запустити Deploy GitHub Pages workflow;
 4. перевірити URL і links.
+
+Точні кроки:
+
+1. Відкрити repository Settings → Pages.
+2. Build and deployment → Source: GitHub Actions.
+3. Save/Apply.
+4. Відкрити Actions → General → Workflow permissions.
+5. Перевірити, що workflow permissions дозволяють workflow-level
+   `pages: write` та `id-token: write`; workflow YAML уже містить ці permissions.
+6. Відкрити Actions → Deploy GitHub Pages.
+7. Run workflow → branch main.
+8. Дочекатися success.
+9. Відкрити Pages URL:
+   `https://dimademchuk7619-netizen.github.io/NORTHBOUND-Developer-Toolkit./`.
+10. Перевірити `docs/index.html`, Quick Start/installation links і GitHub
+    source links.
+
+Current Pages failure run `53035895859` exact merge commit
+`445504a770f75758ba2601af6675402de3ef67e1`:
+
+- configure-pages failed
+- error: `Get Pages site failed`
+- GitHub API returned 404 Not Found
+- upload/deploy steps skipped
+- причина: Pages не налаштовано для GitHub Actions.
 
 Не можна автоматично деплойнути Pages із поточного integration token.
 
@@ -168,6 +223,11 @@ Resource not accessible by integration. Exact Stage 12 Windows EXE workflow
 - stable 1.0.0;
 - PyPI publication;
 - real Unreal/Blender runtime verification.
+
+Manual owner actions:
+
+- Pages: enable Source GitHub Actions, run Deploy GitHub Pages.
+- Discussions: enable Discussions checkbox and categories.
 
 ## Фінальний висновок
 
