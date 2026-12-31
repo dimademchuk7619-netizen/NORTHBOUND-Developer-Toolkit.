@@ -21,6 +21,8 @@ Use this file to resume Stage 12 after closing Copilot or the current session.
 - `e1f8117` — isolated audit clarification and checkpoint correction
 - `45bfd44` — final merge/main CI/manual activation record
 - `e82dd28` — final historical main snapshot
+- `34eaa30` — current checkpoint and main CI snapshot
+- `67eb91f` — PR #12 merge commit
 
 ## Completed work
 
@@ -89,9 +91,11 @@ gh run list --limit 20
 - Main CI 53035895836 exact merge commit 445504a: success 6/6.
 - Final main CI 53036370035 exact merge commit 7362ce5: success 6/6.
 - Current main CI 53036707895 exact commit e82dd28: success 6/6.
+- PR #12 main CI 53037353801 exact merge commit 67eb91f: success 6/6.
 - Pages run 53035895859 exact merge commit 445504a: failure.
 - Final Pages run 53036369976 exact merge commit 7362ce5: failure.
 - Current Pages run 53036707979 exact commit e82dd28: failure.
+- PR #12 Pages run 53037353871 exact merge commit 67eb91f: failure.
 - Pages failure: configure-pages Get Pages site failed 404; Pages not configured.
 - 6 jobs: Linux/Windows Python 3.10/3.11/3.12.
 - Local legacy: 5 tests OK.
@@ -102,8 +106,8 @@ gh run list --limit 20
 - benchmark: 64 files, 4096 bytes/file, 3 repeats, 4 workers.
 - Windows EXE exact branch: blocked by 403 token.
 - Pages/Discussions: manual owner settings required.
-- Current exact main commit: `e82dd28` at checkpoint creation.
-- Current exact feature commit: run `git rev-parse HEAD` after the next correction commit.
+- Current exact main merge commit: `67eb91f` at checkpoint creation.
+- Current exact feature commit: `34eaa30`.
 - After any subsequent commit, run `git rev-parse HEAD`.
 
 ## Manual Pages / Discussions instructions

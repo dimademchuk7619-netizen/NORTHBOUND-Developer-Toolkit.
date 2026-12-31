@@ -38,6 +38,9 @@ Stage 12 підготував RC8 для професійного публічн
 - Final Pages failure run: `53036369976`
 - Current main CI run: `53036707895`
 - Current Pages failure run: `53036707979`
+- PR #12 merge commit: `67eb91f287ce9f19f04bbc5a7c045c274733b80b`
+- PR #12 main CI run: `53037353801`
+- PR #12 Pages failure run: `53037353871`
 - Current exact main commit: `e82dd28d61d7a29ab13d722d9b3b5d5ca4a7e6b0`
 - CI URL:
   https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./actions/runs/53035075683
@@ -52,11 +55,13 @@ Stage 12 підготував RC8 для професійного публічн
 - `e1f8117` — isolated audit clarification and checkpoint correction
 - `45bfd44` — final merge/main CI/manual activation record
 - `e82dd28` — final historical main snapshot
+- `34eaa30` — current checkpoint and main CI snapshot
+- `67eb91f` — PR #12 merge commit
 
 Exact current commit після наступного commit визначається через
 `git rev-parse HEAD`.
 
-Current exact main snapshot: `e82dd28d61d7a29ab13d722d9b3b5d5ca4a7e6b0`.
+Current exact main snapshot: `67eb91f287ce9f19f04bbc5a7c045c274733b80b`.
 After any later commit, run `git rev-parse HEAD`.
 
 ## Реальна перевірка
@@ -93,6 +98,12 @@ success 6/6.
 
 Current main CI run `53036707895` для exact current main commit `e82dd28`
 завершився success 6/6.
+
+PR #12 merged у main merge commit
+`67eb91f287ce9f19f04bbc5a7c045c274733b80b`.
+
+PR #12 main CI run `53037353801` для exact merge commit завершився
+success 6/6.
 
 ### Локальні тести
 
@@ -209,6 +220,15 @@ Final Pages failure run `53036369976` exact final merge commit
 - причина: Pages не налаштовано для GitHub Actions.
 
 Current Pages failure run `53036707979` exact current main commit `e82dd28`
+повторив:
+
+- configure-pages failed
+- `Get Pages site failed`
+- GitHub API 404 Not Found
+- upload/deploy skipped
+- причина: Pages не налаштовано для GitHub Actions.
+
+PR #12 Pages failure run `53037353871` exact merge commit `67eb91f`
 повторив:
 
 - configure-pages failed
