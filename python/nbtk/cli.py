@@ -18,7 +18,8 @@ from .export import export_report
 from .health import health
 from .gui_arch import gui_architecture
 from .jsonlog import emit
-from .plugins import load_plugins, run_plugins
+from .plugins import discover_plugins, load_plugins, run_plugins
+from .performance import measure_scan
 from .restore import restore
 from .textures import analyze_textures
 
@@ -81,9 +82,14 @@ def _plugins(args):
         if args.report is None:
             raise ValueError("--report is required with --run")
         report = json.loads(args.report.read_text(encoding="utf-8-sig"))
-        return run_plugins(args.directory, report)
-    return {"plugins": [{"name": p["name"], "path": p["path"]}
-                        for p in load_plugins(args.directory)]}
+        if not args.confirm:
+            raise ValueError("--confirm is required to run third-party plugins")
+        return run_plugins(args.directory, report, confirm=True)
+    return {"plugins": discover_plugins(args.directory)}
+
+
+def _performance(args):
+    return measure_scan(args.root, args.workers, args.repeats)
 
 
 def build_parser():
@@ -128,7 +134,14 @@ def build_parser():
     p.add_argument("directory", type=Path)
     p.add_argument("--run", action="store_true")
     p.add_argument("--report", type=Path)
+    p.add_argument("--confirm", action="store_true",
+                   help="confirm execution of trusted third-party plugin code")
     p.set_defaults(func=_plugins)
+    perf = commands.add_parser("performance", help="real sequential vs parallel scan")
+    perf.add_argument("root", type=Path)
+    perf.add_argument("--workers", type=int, default=4)
+    perf.add_argument("--repeats", type=int, default=3)
+    perf.set_defaults(func=_performance)
     add("analyze", "analyze a level or scene report",
         lambda a: analyze_file(a.report, a._config["max_shadow_lights"],
                                a._config["max_material_slots"]), "report")

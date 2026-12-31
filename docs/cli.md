@@ -21,6 +21,8 @@ Output is JSON on stdout. Exit codes: 0 success, 1 error, 2 failed verify, 130 i
 | `diff BEFORE AFTER` | Extended BEFORE/AFTER report |
 | `benchmark ROOT [--repeats N] [--workers N]` | Real local elapsed-time samples |
 | `gui-architecture` | Future desktop GUI backend contract |
+| `performance ROOT [--workers N] [--repeats N]` | Real sequential/parallel scan and memory samples |
+| `plugins DIRECTORY [--run --confirm --report REPORT]` | Discover/run explicit trusted plugins |
 | `audit ROOT` | Read-only asset count and byte size |
 | `inventory ROOT` | Asset categories, extensions and byte totals |
 | `duplicates ROOT` | Byte-identical files; nothing is deleted |

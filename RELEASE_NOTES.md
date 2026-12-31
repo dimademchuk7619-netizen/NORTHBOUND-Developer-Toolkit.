@@ -1,9 +1,9 @@
-# 1.0.0rc4 release candidate
+# 1.0.0rc5 release candidate
 
-Desktop GUI, explicit-directory plugin API, demo project, Quick Start,
-API/plugin documentation, Windows EXE build preparation, reproducible benchmark
-fixture, dependency license audit, release checklist and open-source impact
-documentation. See CHANGELOG.md.
+Production-hardened ttk Desktop GUI, explicit-directory plugin confirmation,
+Windows EXE/portable ZIP preparation, reproducible 100/1000/10000 benchmark,
+cache freshness, SBOM, architecture/security audit and engine validation
+fixtures. See CHANGELOG.md.
 
 Upgrade: install from the repository root with `python -m pip install .`
 (`pip install ./python` no longer works).

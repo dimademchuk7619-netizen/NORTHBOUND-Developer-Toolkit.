@@ -2,7 +2,7 @@
 
 NORTHBOUND — відкритий MIT-інструмент для read-only аудиту проєктів, inventory активів, пошуку дублікатів, texture budget, аналізу геометрії/матеріалів/освітлення, безпечних backup/restore, BEFORE/AFTER порівняння та автономних HTML dashboard.
 
-> **Release candidate:** Версія 1.0.0rc4 не є стабільним релізом. Реальне тестування Unreal Engine та Blender ще не проведено.
+> **Release candidate:** Версія 1.0.0rc5 не є стабільним релізом. Реальне тестування Unreal Engine та Blender ще не проведено.
 
 ## Встановлення
 

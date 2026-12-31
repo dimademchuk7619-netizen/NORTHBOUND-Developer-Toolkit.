@@ -1,5 +1,15 @@
 # ROADMAP
 
+## 1.0.0rc5
+
+- Production ttk GUI with sidebar/views/tables/search/filter/sort.
+- Windows GUI/CLI EXE workflow and portable ZIP.
+- 100/1000/10000 benchmark measurements.
+- Cache freshness after file changes.
+- Plugin confirmation warning.
+- CycloneDX SBOM and release integrity.
+- Unreal/Blender real-editor validation scenarios.
+
 ## 1.0.0rc4
 
 - Full Desktop GUI with real advanced analysis/dashboard/benchmark actions.

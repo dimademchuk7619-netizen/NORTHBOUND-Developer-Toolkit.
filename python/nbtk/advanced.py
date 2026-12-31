@@ -62,7 +62,7 @@ def _dependency_refs(text):
 
 
 def analyze_assets(root, profile="MEDIUM", workers=0, cache=None, max_files=0,
-                  memory_limit_mb=0):
+                  memory_limit_mb=0, cancel_event=None):
     """Analyze project files. Estimates are explicitly marked heuristic."""
     root = Path(root).resolve()
     if not root.is_dir():
@@ -70,13 +70,23 @@ def analyze_assets(root, profile="MEDIUM", workers=0, cache=None, max_files=0,
     profile = profile.upper()
     if profile not in PROFILES:
         raise ValueError("Unknown optimization profile")
-    key = f"advanced:{root}:{profile}:{workers}:{max_files}:{memory_limit_mb}"
+    state = hashlib.sha256()
+    for path in sorted(root.rglob("*")):
+        if path.is_file() and not path.is_symlink():
+            try:
+                stat = path.stat()
+                state.update(str(path.relative_to(root)).encode())
+                state.update(str(stat.st_size).encode())
+                state.update(str(stat.st_mtime_ns).encode())
+            except OSError:
+                continue
+    key = f"advanced:{root}:{profile}:{workers}:{max_files}:{memory_limit_mb}:{state.hexdigest()}"
     if cache:
         cached = cache.get(key)
         if cached is not None:
             return cached
     entries = scan_parallel(root, workers=workers, max_files=max_files,
-                            memory_limit_mb=memory_limit_mb)
+                            memory_limit_mb=memory_limit_mb, cancel_event=cancel_event)
     assets = []
     categories = Counter()
     bytes_by_category = Counter()

@@ -137,11 +137,12 @@ class AdvancedAnalyzerTests(TempCase):
         self.assertEqual(analyze_assets(self.root)["assets"][0]["kind"], "heuristic")
 
     def test_cache_hit(self):
-        cache = JsonCache(self.root / "cache")
+        cache = JsonCache(self.root.parent / ("cache-" + self.root.name))
         first = analyze_assets(self.root, cache=cache)
         self.put("later.fbx")
         second = analyze_assets(self.root, cache=cache)
-        self.assertEqual(first["asset_count"], second["asset_count"])
+        self.assertEqual(first["asset_count"], 0)
+        self.assertEqual(second["asset_count"], 1)
 
     def test_cache_miss_after_key_change(self):
         cache = JsonCache(self.root / "cache")

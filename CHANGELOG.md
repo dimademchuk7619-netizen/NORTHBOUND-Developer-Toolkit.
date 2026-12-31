@@ -1,6 +1,26 @@
 # Changelog
 
-## 1.0.0rc4 (unreleased)
+## 1.0.0rc5 (unreleased)
+
+### Added
+- Professional ttk Desktop GUI with sidebar, dashboard, asset browser,
+  backup manager, settings, tables, search, filter, sorting, progress,
+  cancellation and error handling.
+- Windows EXE workflow for GUI/CLI entry points, portable ZIP and SHA-256.
+- Reproducible sequential/parallel performance suite for 100/1000/10000 files.
+- Cache freshness validation after file changes.
+- Plugin execution confirmation warning.
+- CycloneDX SBOM generation.
+- Unreal/Blender synthetic fixtures and real-editor validation scenarios.
+- Architecture/security audit and release integrity checklist.
+
+### Changed
+- Target version is 1.0.0rc5.
+- Advanced cache keys include project state fingerprint.
+- Parallel scan supports cancellation event.
+- Plugin listing does not execute plugin code.
+
+## 1.0.0rc4
 
 ### Added
 - Desktop Tkinter GUI with real advanced analysis, dashboard and benchmark actions.
@@ -13,7 +33,6 @@
 - ROADMAP through 2.0.
 
 ### Changed
-- Target version is 1.0.0rc4.
 - `nbtk-gui` script entry point.
 
 ## 1.0.0rc3

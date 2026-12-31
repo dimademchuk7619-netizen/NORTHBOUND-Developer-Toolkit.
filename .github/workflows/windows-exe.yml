@@ -19,9 +19,33 @@ jobs:
           python -m pip install .
       - name: Build Windows EXE
         shell: pwsh
-        run: pyinstaller --clean --noconfirm gui.spec
+        run: |
+          pyinstaller --clean --noconfirm gui.spec
+          pyinstaller --clean --noconfirm cli.spec
+      - name: Smoke test EXEs
+        shell: pwsh
+        run: |
+          & dist/NORTHBOUND.exe --smoke
+          if ($LASTEXITCODE) { exit 1 }
+          & dist/nbtk.exe --version
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Create portable ZIP
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist/portable | Out-Null
+          Copy-Item dist/NORTHBOUND.exe dist/portable/
+          Copy-Item dist/nbtk.exe dist/portable/
+          Copy-Item LICENSE dist/portable/
+          Copy-Item README.md dist/portable/
+          Compress-Archive -Path dist/portable/* -DestinationPath dist/NORTHBOUND-Portable.zip -Force
+          Get-FileHash dist/NORTHBOUND.exe -Algorithm SHA256 | Format-List
+          Get-FileHash dist/nbtk.exe -Algorithm SHA256 | Format-List
+          Get-FileHash dist/NORTHBOUND-Portable.zip -Algorithm SHA256 | Format-List
       - name: Upload EXE artifact
         uses: actions/upload-artifact@v4
         with:
           name: NORTHBOUND-Windows-EXE
-          path: dist/NORTHBOUND.exe
+          path: |
+            dist/NORTHBOUND.exe
+            dist/nbtk.exe
+            dist/NORTHBOUND-Portable.zip
