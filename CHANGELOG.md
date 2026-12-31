@@ -1,6 +1,22 @@
 # Changelog
 
-## 1.0.0rc3 (unreleased)
+## 1.0.0rc4 (unreleased)
+
+### Added
+- Desktop Tkinter GUI with real advanced analysis, dashboard and benchmark actions.
+- Explicit-directory plugin API and CLI.
+- Demo project, Quick Start, API docs and plugin docs.
+- Windows EXE PyInstaller spec/workflow.
+- Reproducible benchmark fixture runner.
+- Dependency license audit.
+- Release checklist and open-source impact document.
+- ROADMAP through 2.0.
+
+### Changed
+- Target version is 1.0.0rc4.
+- `nbtk-gui` script entry point.
+
+## 1.0.0rc3
 
 ### Added
 - Advanced Asset Analyzer with profiles LOW/MEDIUM/HIGH/ULTRA/AAA.
