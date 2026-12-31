@@ -1,3 +1,17 @@
+# 1.0.0rc8 release candidate
+
+Stage 11 production validation adds controlled multi-agent handoff,
+unsaved-editor session checkpoints/restart restore, security/dependency
+audits, terminal shell hardening and batched incremental indexing.
+
+Real paid AI provider tests require explicit permission and credentials.
+Real Unreal Engine 5.8 / Blender 5.x runtime testing remains unavailable
+without editor executables. i5-13420H / Intel UHD / 16 GB hardware remains
+unverified. Windows/Linux Python 3.10/3.11 matrix and Windows runtime remain
+unavailable in this validation environment.
+
+This is a pre-release. Do not mark it stable.
+
 # 1.0.0rc7 release candidate
 
 Professional Stage 10.2 developer IDE with project explorer, multi-tab editor,
