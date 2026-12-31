@@ -6,8 +6,13 @@ permissions:
 jobs:
   build-exe:
     runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: source
     steps:
       - uses: actions/checkout@v5
+        with:
+          path: source
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -46,6 +51,6 @@ jobs:
         with:
           name: NORTHBOUND-Windows-EXE
           path: |
-            dist/NORTHBOUND.exe
-            dist/nbtk.exe
-            dist/NORTHBOUND-Portable.zip
+            source/dist/NORTHBOUND.exe
+            source/dist/nbtk.exe
+            source/dist/NORTHBOUND-Portable.zip
