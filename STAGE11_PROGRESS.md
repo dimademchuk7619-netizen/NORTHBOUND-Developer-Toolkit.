@@ -32,8 +32,8 @@ The Stage 11 branch must be based on the fetched `origin/main` that points to th
 | 4. Security | Complete (local validation) | API key/traversal/symlink/injection/command audit; external confirmation; backup verify; dependency audit |
 | 5. Unreal Engine / Blender | Partial / blocked | Real scripts prepared; editors unavailable; no real runtime claim |
 | 6. Performance | Complete (current machine; i5 unverified) | Reproducible benchmark, 10k iteration, batched SQLite indexing; i5 profile unverified |
-| 7. Open source readiness | Not started | English/Ukrainian README, honest limits, impact/support application materials |
-| 8. Quality assurance | Not started | Preserve tests; add regression/integration; Windows/Linux Python matrix; GUI smoke |
+| 7. Open source readiness | Complete | English/Ukrainian README, impact/support application materials, honest limits |
+| 8. Quality assurance | Partial / matrix blocked | Full current suite; Python 3.12 Tkinter errors; 3.10/3.11/Windows unavailable |
 | 9. Release engineering | Not started | rc8, checkpoints, push/PR/CI 6/6, release artifacts/pre-release |
 
 ## Checkpoints
@@ -176,3 +176,16 @@ The Stage 11 branch must be based on the fetched `origin/main` that points to th
 - i5-13420H/Intel UHD/16 GB hardware was unavailable; target profile remains
   unverified.
 - No sustained soak, GUI frame-time or cross-machine claim.
+
+## QA Audit
+
+- Current Python 3.14.2/Linux package suite: 479 run, 476 passed, 3 skipped,
+  0 failures/errors.
+- Current root suite: 5 passed.
+- Current GUI smoke: skipped because Tk display unavailable.
+- Python 3.12.3/Linux package suite: 333 run, 330 passed, 3 import errors.
+  The three errors are missing Tkinter in `/usr/bin/python3.12`.
+- Python 3.10 and 3.11 unavailable.
+- Windows runtime/Wine/PowerShell unavailable.
+- Existing suites preserved; focused provider/handoff/checkpoint/terminal
+  regressions passed.

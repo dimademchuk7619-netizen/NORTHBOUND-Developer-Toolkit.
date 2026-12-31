@@ -56,7 +56,7 @@ nbtk benchmark /path/to/Project --repeats 3
 
 All commands emit JSON to stdout. `--copy` copies the result or error to the clipboard when supported. `--log-file` writes structured JSON Lines events.
 
-## Stage 10.3 production validation
+## Stage 10.3 production validation (RC7 baseline)
 
 RC7 includes the Professional IDE, 8-provider mock API integration, 20-agent
 coordination planning, SQLite project memory, Git/diff, project indexing,
@@ -76,6 +76,33 @@ Current local validation:
 Mock API tests do not verify real provider credentials or live network
 connections. Real Unreal Engine and Blender runtime testing remains outside
 this validation.
+
+## Stage 11 development validation
+
+The current `feature/stage11-production-validation` branch adds:
+
+- Official endpoint comparison for OpenAI, Anthropic, Gemini, DeepSeek, Qwen,
+  OpenRouter, Ollama and OpenAI-compatible adapters.
+- Explicit mock/real API test separation. Real paid API tests require explicit
+  permission and credentials and have not been run.
+- Controlled 20-agent handoff with model assignments, request/time/iteration
+  limits and explicit confirmation.
+- Atomic local session checkpoints that preserve full unsaved editor text,
+  dirty state, open tabs and current tab; restart restore uses a global
+  last-project pointer.
+- Security audit, dependency audit, path/symlink checks, external transfer
+  confirmation and integrated terminal shell hardening.
+- Batched SQLite incremental indexing for large projects.
+
+Current environment limitations:
+
+- No real paid API credentials or permission were provided.
+- No Unreal Editor or Blender executable was available.
+- i5-13420H / Intel UHD / 16 GB RAM was unavailable; its optimization profile
+  remains unverified.
+- Tk display was unavailable for the current GUI smoke run; historical
+  Xvfb smoke remains a separate RC7 validation result.
+- No user/download/star/review statistics are claimed.
 
 ## Configuration
 
@@ -120,6 +147,11 @@ The dashboard is a single offline HTML file. It has light/dark themes, responsiv
 - Editor reports are required for detailed geometry, material, and lighting analysis.
 - Real Unreal Engine and Blender runtime testing has not been performed.
 - Health scores and texture estimates are heuristics, not performance measurements.
+- Direct library `chat()`/`AIStudio.send()` calls do not enforce a UI
+  confirmation. Embedding applications must enforce confirmation at their
+  boundary.
+- Prompt-injection markers are warnings, not a complete defense.
+- Integrated-terminal denylist is not a complete unsafe-command boundary.
 
 ## Tests
 
