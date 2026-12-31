@@ -28,7 +28,7 @@ The Stage 11 branch must be based on the fetched `origin/main` that points to th
 | 0. Branch and recovery setup | In progress | Branch created from `origin/main`; rc7 verified |
 | 1. AI providers | Partial / blocked for real API | Official endpoints checked; 105 mock suite tests passed; real paid APIs require explicit permission and keys |
 | 2. Multi-agent system | Complete (local validation) | 20 roles; different-model assignment tests; controlled handoff; request/time/iteration limits; confirmation/backup apply |
-| 3. Professional IDE | Not started | Editor, tabs, search, highlighting, Git/diff, explorer, themes, recovery/checkpoints |
+| 3. Professional IDE | Complete (local validation) | Editor/tabs/search/highlight/Git/diff/explorer/themes smoke; async local session checkpoints and restart restore |
 | 4. Security | Not started | API key protection, traversal/symlink/injection/command safety, external transfer confirmation |
 | 5. Unreal Engine / Blender | Not started | Real editor validation only if editors are available |
 | 6. Performance | Not started | RAM/CPU, large-project indexing, i5-13420H profile/validation |
@@ -100,3 +100,28 @@ The Stage 11 branch must be based on the fetched `origin/main` that points to th
   explicit confirmation.
 - Real multi-agent provider invocation is not a claim: coordinator plan is
   intentionally bounded and provider invocation remains external.
+
+## Professional IDE Audit
+
+- Existing local tests cover path traversal/symlink rejection, syntax keyword
+  availability, workspace settings, untracked-file diff, symlink-safe
+  project iteration, SQLite memory save/load, and GUI launch/IDE view.
+- GUI smoke is skipped without a Tk display; current environment did not
+  provide a display, so GUI smoke was not claimed as passed under this
+  environment.
+- Editor tabs, search/replace, global search, syntax highlighting, project
+  explorer, Git status/commit/push/diff, dark/light themes, and integrated
+  terminal are present in the rc7 IDE implementation.
+- Background indexing and global search use worker threads; checkpoint JSON
+  collection stays on the Tk thread, while atomic file writes run in a daemon
+  thread to avoid blocking GUI writes.
+- Automatic session checkpoint now records project, open tab paths, full
+  editor text, dirty state, and current tab to
+  `.northbound/session-state.json`; a global last-project pointer is stored
+  under `~/.northbound/session-state.json`.
+- Restart restore reads the last project pointer, reopens the project session,
+  restores tab text/dirty/current tab, and preserves untitled unsaved buffers.
+- Autosave remains separate: dirty file tabs continue to save to disk;
+  checkpointing preserves unsaved text even when autosave is disabled.
+- A reproducible GUI hang was not observed in the current local smoke/IDE
+  tests. No GUI hang was claimed as fixed without a reproducible case.

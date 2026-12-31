@@ -56,6 +56,7 @@ class ProfessionalIde:
         self._apply_theme()
         self.theme.trace_add("write", lambda *_args: self._apply_theme())
         self._autosave_loop()
+        self._restore_last_session()
 
     def _build(self):
         top = ttk.Frame(self.parent)
@@ -301,6 +302,7 @@ class ProfessionalIde:
         if path:
             self.project.set(path)
             self.load_workspace_settings()
+            self.load_session_state()
             self.refresh_explorer()
             self.refresh_git()
 
@@ -668,6 +670,101 @@ class ProfessionalIde:
             self.ai_chat.insert(END, data.get("chat", ""))
             self.agent_assignments = data.get("agents", {})
 
+    def _global_session_path(self) -> Path:
+        return Path.home() / ".northbound" / "session-state.json"
+
+    def _project_session_path(self, project: Path) -> Path:
+        return project / ".northbound" / "session-state.json"
+
+    def _write_json_atomic(self, path: Path, data: dict) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fd, temp_name = tempfile.mkstemp(prefix=path.name + ".", suffix=".tmp",
+                                         dir=path.parent)
+        os.close(fd)
+        temp = Path(temp_name)
+        temp.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        try:
+            temp.chmod(0o600)
+        except OSError:
+            pass
+        temp.replace(path)
+
+    def _checkpoint_session(self) -> None:
+        project_text = self.project.get().strip()
+        if not project_text:
+            return
+        project = Path(project_text).resolve()
+        if not project.is_dir():
+            return
+        tabs = []
+        for tab in self.tabs.tabs():
+            data = self.tab_data.get(tab)
+            if not data:
+                continue
+            tabs.append({
+                "path": data["path"],
+                "text": data["editor"].get("1.0", END),
+                "dirty": data["dirty"],
+            })
+        current = self.tabs.select()
+        state = {"project": str(project), "tabs": tabs,
+                 "current": self.tabs.index(current) if current else 0}
+        def write_checkpoint():
+            self._write_json_atomic(self._project_session_path(project), state)
+            self._write_json_atomic(self._global_session_path(), {"project": str(project)})
+        threading.Thread(target=write_checkpoint, daemon=True).start()
+
+    def _restore_session(self, project: Path) -> None:
+        path = self._project_session_path(project)
+        if not path.is_file():
+            return
+        try:
+            state = json.loads(path.read_text(encoding="utf-8"))
+            tabs = state.get("tabs", [])
+            if not isinstance(tabs, list):
+                return
+            for tab in self.tabs.tabs():
+                self.tabs.forget(tab)
+                self.tab_data.pop(tab, None)
+            for entry in tabs:
+                if not isinstance(entry, dict):
+                    continue
+                file_path = entry.get("path")
+                tab = self._new_tab(file_path)
+                data = self.tab_data[str(tab)]
+                data["editor"].delete("1.0", END)
+                data["editor"].insert(END, entry.get("text", ""))
+                data["dirty"] = bool(entry.get("dirty", False))
+                data["editor"].edit_modified(False)
+            if not self.tabs.tabs():
+                self._new_tab()
+            current = state.get("current", 0)
+            if isinstance(current, int) and 0 <= current < len(self.tabs.tabs()):
+                self.tabs.select(self.tabs.tabs()[current])
+        except (OSError, json.JSONDecodeError, TypeError, ValueError) as exc:
+            self.output.insert(END, f"Session restore error: {exc}\n")
+
+    def load_session_state(self) -> None:
+        project = Path(self.project.get()).resolve()
+        if project.is_dir():
+            self._restore_session(project)
+
+    def _restore_last_session(self) -> None:
+        path = self._global_session_path()
+        if not path.is_file():
+            return
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            project = Path(data.get("project", "")).resolve()
+            if project.is_dir():
+                self.project.set(str(project))
+                self.load_workspace_settings()
+                self.load_session_state()
+                self.refresh_explorer()
+                self.refresh_git()
+        except (OSError, json.JSONDecodeError, TypeError, ValueError):
+            return
+
     def refresh_models(self):
         try:
             models = list_models(self.provider.get(), self.base_url.get(),
@@ -769,5 +866,6 @@ class ProfessionalIde:
             current = self._current()
             if current and current["dirty"] and current["path"]:
                 self.save_current()
+        self._checkpoint_session()
         self.root.after(3000, self._autosave_loop)
 
