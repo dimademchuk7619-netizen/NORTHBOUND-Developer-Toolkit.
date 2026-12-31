@@ -2,6 +2,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from nbtk.ide import ProfessionalIde, KEYWORDS
 from nbtk.gui import NorthboundGui
@@ -46,6 +47,46 @@ class IdeBackendCases(unittest.TestCase):
     def test_syntax_languages_available(self):
         self.assertIn("def", KEYWORDS["python"].split())
         self.assertIn("class", KEYWORDS["cpp"].split())
+
+    def test_load_workspace_settings(self):
+        settings = Path(self.temp.name) / ".northbound" / "workspace-settings.json"
+        settings.parent.mkdir()
+        settings.write_text('{"theme":"light","autosave":false}', encoding="utf-8")
+        class Var:
+            def __init__(self, value):
+                self.value = value
+            def set(self, value):
+                self.value = value
+        class Output:
+            def insert(self, *_args):
+                pass
+        self.ide.theme = Var("dark")
+        self.ide.autosave = Var(True)
+        self.ide.output = Output()
+        self.ide.load_workspace_settings()
+        self.assertEqual(self.ide.theme.value, "light")
+        self.assertFalse(self.ide.autosave.value)
+
+    def test_diff_untracked_file_uses_no_index(self):
+        path = Path(self.temp.name) / "new.py"
+        path.write_text("print('new')\n", encoding="utf-8")
+        self.ide.root = object()
+        self.ide._current = lambda: {"path": str(path)}
+        class Win:
+            def title(self, _value):
+                pass
+        class Diff:
+            def pack(self, **_kwargs):
+                pass
+            def insert(self, *_args):
+                pass
+        status = mock.Mock(stdout="?? new.py\n", stderr="")
+        diff = mock.Mock(stdout="diff --git a/new.py b/new.py\n", stderr="")
+        with mock.patch("nbtk.ide.subprocess.run", side_effect=[status, diff]) as run, \
+             mock.patch("tkinter.Toplevel", return_value=Win()), \
+             mock.patch("nbtk.ide.Text", return_value=Diff()):
+            self.ide.git_diff_current()
+        self.assertIn("--no-index", run.call_args_list[1].args[0])
 
 
 class IdeGuiSmokeCases(unittest.TestCase):

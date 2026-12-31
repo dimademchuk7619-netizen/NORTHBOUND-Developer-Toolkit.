@@ -7,6 +7,7 @@ import re
 import shlex
 import sqlite3
 import subprocess
+import tempfile
 import threading
 import time
 from pathlib import Path
@@ -90,6 +91,10 @@ class ProfessionalIde:
         ttk.Button(left, text="Push (confirm)", command=self.git_push).pack(fill=X)
         ttk.Button(left, text="Diff Current File", command=self.git_diff_current).pack(fill=X)
 
+        tab_controls = ttk.Frame(center)
+        tab_controls.pack(fill=X)
+        ttk.Button(tab_controls, text="New Tab", command=self._new_tab).pack(side=LEFT)
+        ttk.Button(tab_controls, text="Close Tab", command=self._close_tab).pack(side=LEFT)
         self.tabs = ttk.Notebook(center)
         self.tabs.pack(fill=BOTH, expand=True)
         self.tabs.bind("<<NotebookTabChanged>>", self._tab_changed)
@@ -152,11 +157,13 @@ class ProfessionalIde:
         self._search_window = None
         self._global_window = None
         self._diff_window = None
+        self._global_results = None
         self.root.bind_all("<Control-s>", lambda _e: self.save_current())
         self.root.bind_all("<Control-f>", lambda _e: self.find_replace())
         self.root.bind_all("<Control-h>", lambda _e: self.find_replace())
         self.root.bind_all("<Control-p>", lambda _e: self.quick_open())
         self.root.bind_all("<Control-Tab>", lambda _e: self._next_tab())
+        self.root.bind_all("<Control-w>", lambda _e: self._close_tab())
 
     def _new_tab(self, path=None):
         tab = ttk.Frame(self.tabs)
@@ -190,6 +197,25 @@ class ProfessionalIde:
             return
         current = self.tabs.index("current")
         self.tabs.select(tabs[(current + 1) % len(tabs)])
+
+    def _close_tab(self):
+        tab = self.tabs.select()
+        if not tab:
+            return
+        data = self.tab_data.get(tab)
+        if data and data["dirty"] and not messagebox.askyesno(
+                "NORTHBOUND", "Close this modified tab without saving?"):
+            return
+        self.tabs.forget(tab)
+        self.tab_data.pop(tab, None)
+        if not self.tabs.tabs():
+            self._new_tab()
+
+    def _open_search_result(self, path):
+        try:
+            self._new_tab(str(self._safe_path(path)))
+        except (OSError, PermissionError) as exc:
+            messagebox.showerror("NORTHBOUND", str(exc))
 
     def _current(self):
         tab = self.tabs.select()
@@ -272,6 +298,8 @@ class ProfessionalIde:
             return
         for entry in entries[:500]:
             if entry.name in (".git", ".northbound", "__pycache__"):
+                continue
+            if entry.is_symlink():
                 continue
             child = self.explorer.insert(node, END, text=entry.name,
                                          values=(str(entry),))
@@ -370,32 +398,47 @@ class ProfessionalIde:
             return
         if self._global_window and self._global_window.winfo_exists():
             self._global_window.lift()
+            self._global_results.delete("1.0", END)
         else:
             self._global_window = __import__("tkinter").Toplevel(self.root)
             self._global_window.title("Global Project Search")
-        results = Text(self._global_window, wrap="word")
-        results.pack(fill=BOTH, expand=True)
+            self._global_results = Text(self._global_window, wrap="word")
+            self._global_results.pack(fill=BOTH, expand=True)
+        results = self._global_results
         results.insert(END, "Searching...\n")
 
         def worker():
             found = []
-            count = 0
             for root, dirs, files in os.walk(project):
                 dirs[:] = [d for d in dirs if d not in (".git", ".northbound", "__pycache__")]
                 for name in files:
-                    count += 1
-                    if count > 2000:
-                        break
                     path = Path(root) / name
-                    if path.stat().st_size > 2_000_000:
-                        continue
                     try:
+                        if path.stat().st_size > 2_000_000:
+                            continue
                         text = path.read_text(encoding="utf-8", errors="replace")
                     except OSError:
                         continue
-                    if query.lower() in text.lower():
-                        found.append(f"{path.relative_to(project)}\n")
-            self.root.after(0, lambda: results.delete("1.0", END) or results.insert(END, "".join(found) or "No matches"))
+                    for line_no, line in enumerate(text.splitlines(), 1):
+                        if query.lower() in line.lower():
+                            found.append((path, line_no, line.strip()))
+
+            def render():
+                results.delete("1.0", END)
+                if not found:
+                    results.insert(END, "No matches")
+                    return
+                for path, line_no, line in found:
+                    rel = path.relative_to(project).as_posix()
+                    tag = f"result-{len(results.tag_names())}"
+                    start = results.index(END)
+                    results.insert(END, f"{rel}:{line_no}: {line}\n")
+                    end = results.index(END)
+                    results.tag_add(tag, start, end)
+                    results.tag_configure(tag, foreground="#39d0ff")
+                    results.tag_bind(tag, "<Button-1>",
+                                     lambda _e, p=str(path): self._open_search_result(p))
+            self.root.after(0, render)
         threading.Thread(target=worker, daemon=True).start()
 
     def refresh_git(self):
@@ -447,8 +490,22 @@ class ProfessionalIde:
         try:
             safe = self._safe_path(current["path"])
             rel = safe.relative_to(project.resolve()).as_posix()
-            result = subprocess.run(["git", "-C", str(project), "diff", "HEAD", "--", rel],
-                                    capture_output=True, text=True, timeout=15, check=False)
+            status = subprocess.run(["git", "-C", str(project), "status", "--porcelain", "--", rel],
+                                    capture_output=True, text=True, timeout=10, check=False)
+            if status.stderr:
+                raise OSError(status.stderr.strip())
+            if status.stdout.startswith("?? "):
+                empty = tempfile.NamedTemporaryFile(prefix="northbound-empty-", delete=False)
+                empty.close()
+                try:
+                    result = subprocess.run(
+                        ["git", "-C", str(project), "diff", "--no-index", "--", empty.name, rel],
+                        capture_output=True, text=True, timeout=15, check=False)
+                finally:
+                    Path(empty.name).unlink(missing_ok=True)
+            else:
+                result = subprocess.run(["git", "-C", str(project), "diff", "HEAD", "--", rel],
+                                        capture_output=True, text=True, timeout=15, check=False)
             if result.stderr:
                 raise OSError(result.stderr.strip())
         except (OSError, PermissionError, ValueError) as exc:
@@ -497,28 +554,38 @@ class ProfessionalIde:
             conn.execute("CREATE TABLE IF NOT EXISTS project_index(path TEXT PRIMARY KEY,mtime REAL,size INTEGER)")
             conn.execute("CREATE TABLE IF NOT EXISTS memory(key TEXT PRIMARY KEY,value TEXT)")
             count = 0
-            for root, dirs, files in os.walk(project):
-                dirs[:] = [d for d in dirs if d not in (".git", ".northbound", "__pycache__")]
-                for name in files:
-                    if count >= 5000:
-                        break
-                    path = Path(root) / name
-                    try:
-                        stat = path.stat()
-                        if stat.st_size > 5_000_000:
+            seen = set()
+            try:
+                for root, dirs, files in os.walk(project):
+                    dirs[:] = [d for d in dirs if d not in (".git", ".northbound", "__pycache__")]
+                    for name in files:
+                        if self.cancel.is_set():
+                            return
+                        path = Path(root) / name
+                        try:
+                            rel = path.relative_to(project).as_posix()
+                            seen.add(rel)
+                            stat = path.stat()
+                            if stat.st_size > 5_000_000:
+                                conn.execute("DELETE FROM project_index WHERE path=?", (rel,))
+                                continue
+                            row = conn.execute("SELECT mtime,size FROM project_index WHERE path=?", (rel,))
+                            old = row.fetchone()
+                            if old != (stat.st_mtime, stat.st_size):
+                                conn.execute("INSERT OR REPLACE INTO project_index(path,mtime,size) VALUES(?,?,?)",
+                                             (rel, stat.st_mtime, stat.st_size))
+                            count += 1
+                        except OSError:
                             continue
-                        rel = path.relative_to(project).as_posix()
-                        row = conn.execute("SELECT mtime,size FROM project_index WHERE path=?", (rel,))
-                        old = row.fetchone()
-                        if old != (stat.st_mtime, stat.st_size):
-                            conn.execute("INSERT OR REPLACE INTO project_index(path,mtime,size) VALUES(?,?,?)",
-                                         (rel, stat.st_mtime, stat.st_size))
-                        count += 1
-                    except OSError:
-                        continue
-            conn.commit()
-            conn.close()
-            self.root.after(0, lambda: self.progress.set(f"Indexed {count} files"))
+                existing = {row[0] for row in conn.execute("SELECT path FROM project_index")}
+                conn.executemany("DELETE FROM project_index WHERE path=?",
+                                 ((path,) for path in existing - seen))
+                conn.commit()
+                self.root.after(0, lambda: self.progress.set(f"Indexed {count} files"))
+            except Exception as exc:
+                self.root.after(0, lambda: self.output.insert(END, f"Index error: {exc}\n"))
+            finally:
+                conn.close()
         threading.Thread(target=worker, daemon=True).start()
 
     def save_memory(self):
