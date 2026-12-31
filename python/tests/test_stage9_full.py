@@ -53,6 +53,22 @@ class Stage9MockCases(unittest.TestCase):
         workflow=ControlledWorkflow("task")
         with self.assertRaises(PermissionError):
             workflow.apply(True)
+    def test_controlled_handoff_limits_and_confirmation(self):
+        workflow=ControlledWorkflow("task",WorkflowLimits(iterations=2,
+                                                          request_budget=1,
+                                                          time_minutes=5))
+        assignments={"Technical Director":"director-model",
+                     "Code Reviewer":"review-model"}
+        with self.assertRaises(PermissionError):
+            workflow.handoff("Technical Director","Code Reviewer",assignments,False)
+        workflow.confirm()
+        handoff=workflow.handoff("Technical Director","Code Reviewer",assignments,True)
+        self.assertEqual(handoff["source_model"],"director-model")
+        self.assertEqual(handoff["target_model"],"review-model")
+        self.assertEqual(handoff["requests"],1)
+        with self.assertRaises(RuntimeError):
+            workflow.handoff("Technical Director","Code Reviewer",assignments,True)
+        self.assertEqual(workflow.report()["requests"],1)
     def test_unreal_domain(self): self.assertIn("UObject",domain_prompt("Unreal C++","task"))
     def test_blueprint_domain(self): self.assertIn("replication",domain_prompt("Blueprint","task"))
     def test_blender_domain(self): self.assertIn("bpy",domain_prompt("Blender Python","task"))

@@ -27,7 +27,7 @@ The Stage 11 branch must be based on the fetched `origin/main` that points to th
 | --- | --- | --- |
 | 0. Branch and recovery setup | In progress | Branch created from `origin/main`; rc7 verified |
 | 1. AI providers | Partial / blocked for real API | Official endpoints checked; 105 mock suite tests passed; real paid APIs require explicit permission and keys |
-| 2. Multi-agent system | Not started | 20 agents, model assignment, controlled handoff, budget/time/request limits |
+| 2. Multi-agent system | Complete (local validation) | 20 roles; different-model assignment tests; controlled handoff; request/time/iteration limits; confirmation/backup apply |
 | 3. Professional IDE | Not started | Editor, tabs, search, highlighting, Git/diff, explorer, themes, recovery/checkpoints |
 | 4. Security | Not started | API key protection, traversal/symlink/injection/command safety, external transfer confirmation |
 | 5. Unreal Engine / Blender | Not started | Real editor validation only if editors are available |
@@ -82,3 +82,21 @@ The Stage 11 branch must be based on the fetched `origin/main` that points to th
   behavior is not validated without real API access.
 - Rate limits: HTTP 429 mapping is covered by mock tests; real provider
   headers/retry behavior are not validated without real API access.
+
+## Multi-Agent Audit
+
+- 20 specialized roles verified in `agent_roles()`.
+- Existing tests assign distinct models to `Technical Director` and
+  `Code Reviewer`, then verify coordinator plan preserves each model.
+- All 20 roles can receive model assignments in existing tests.
+- `ControlledWorkflow.handoff()` now requires global explicit confirmation,
+  validates source/target roles and model assignments, consumes one request,
+  records source/target models and task, and respects request/time/iteration
+  limits.
+- `WorkflowLimits` controls iterations, request budget, and time.
+- `Budget` controls API spending; negative and over-limit costs are rejected.
+- Manual file changes remain gated by `apply_change(..., confirmed=True)`
+  and `ControlledWorkflow.apply()` additionally requires backup plus
+  explicit confirmation.
+- Real multi-agent provider invocation is not a claim: coordinator plan is
+  intentionally bounded and provider invocation remains external.
