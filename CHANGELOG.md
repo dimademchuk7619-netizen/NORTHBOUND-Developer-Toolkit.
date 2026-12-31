@@ -1,6 +1,12 @@
 # Changelog
 
-## 1.0.0rc5 (unreleased)
+## 1.0.0rc6 (unreleased)
+ - Multi-provider AI adapter and AI Studio.
+ - GPT/Claude/Gemini collaboration, workflow stages, Project Memory.
+ - Secure key storage, bounded project context, code preview/backup.
+ - 450-test mock/security/regression matrix.
+
+## 1.0.0rc5
 
 ### Added
 - Professional ttk Desktop GUI with sidebar, dashboard, asset browser,

@@ -4,7 +4,7 @@
 
 - [ ] main updated and clean.
 - [ ] Version matches pyproject and `nbtk.__version__`.
-- [ ] 129+ meaningful tests pass.
+- [ ] 450 meaningful tests pass.
 - [ ] Python 3.10–3.12 CI 6/6.
 - [ ] Windows CI uses RUNNER_TEMP.
 - [ ] Security and architecture audit reviewed.
@@ -24,4 +24,5 @@
 - [ ] GitHub Pre-release created.
 - [ ] Wheel, sdist and SHA256SUMS uploaded.
 - [ ] Windows EXE artifact status stated.
+- [ ] RC6 GitHub Pre-release created.
 - [ ] Release URL recorded.
