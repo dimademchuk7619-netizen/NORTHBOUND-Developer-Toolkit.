@@ -36,6 +36,9 @@ Stage 12 підготував RC8 для професійного публічн
 - PR #11 merge commit: `7362ce5b9fdcf8eb75facf05c600f1d0a70a102c`
 - Final main CI run: `53036370035`
 - Final Pages failure run: `53036369976`
+- Current main CI run: `53036707895`
+- Current Pages failure run: `53036707979`
+- Current exact main commit: `e82dd28d61d7a29ab13d722d9b3b5d5ca4a7e6b0`
 - CI URL:
   https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./actions/runs/53035075683
 
@@ -48,11 +51,12 @@ Stage 12 підготував RC8 для професійного публічн
 - `08236e6` — final Ukrainian report and recovery checkpoint
 - `e1f8117` — isolated audit clarification and checkpoint correction
 - `45bfd44` — final merge/main CI/manual activation record
+- `e82dd28` — final historical main snapshot
 
 Exact current commit після наступного commit визначається через
 `git rev-parse HEAD`.
 
-Final historical main snapshot: `7362ce5b9fdcf8eb75facf05c600f1d0a70a102c`.
+Current exact main snapshot: `e82dd28d61d7a29ab13d722d9b3b5d5ca4a7e6b0`.
 After any later commit, run `git rev-parse HEAD`.
 
 ## Реальна перевірка
@@ -86,6 +90,9 @@ PR #11 merged у final main merge commit
 
 Final main CI run `53036370035` для exact final merge commit завершився
 success 6/6.
+
+Current main CI run `53036707895` для exact current main commit `e82dd28`
+завершився success 6/6.
 
 ### Локальні тести
 
@@ -194,6 +201,15 @@ Current Pages failure run `53035895859` exact merge commit
 
 Final Pages failure run `53036369976` exact final merge commit
 `7362ce5b9fdcf8eb75facf05c600f1d0a70a102c` повторив:
+
+- configure-pages failed
+- `Get Pages site failed`
+- GitHub API 404 Not Found
+- upload/deploy skipped
+- причина: Pages не налаштовано для GitHub Actions.
+
+Current Pages failure run `53036707979` exact current main commit `e82dd28`
+повторив:
 
 - configure-pages failed
 - `Get Pages site failed`
