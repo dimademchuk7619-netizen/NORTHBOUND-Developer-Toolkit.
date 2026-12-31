@@ -30,7 +30,7 @@ The Stage 11 branch must be based on the fetched `origin/main` that points to th
 | 2. Multi-agent system | Complete (local validation) | 20 roles; different-model assignment tests; controlled handoff; request/time/iteration limits; confirmation/backup apply |
 | 3. Professional IDE | Complete (local validation) | Editor/tabs/search/highlight/Git/diff/explorer/themes smoke; async local session checkpoints and restart restore |
 | 4. Security | Complete (local validation) | API key/traversal/symlink/injection/command audit; external confirmation; backup verify; dependency audit |
-| 5. Unreal Engine / Blender | Not started | Real editor validation only if editors are available |
+| 5. Unreal Engine / Blender | Partial / blocked | Real scripts prepared; editors unavailable; no real runtime claim |
 | 6. Performance | Not started | RAM/CPU, large-project indexing, i5-13420H profile/validation |
 | 7. Open source readiness | Not started | English/Ukrainian README, honest limits, impact/support application materials |
 | 8. Quality assurance | Not started | Preserve tests; add regression/integration; Windows/Linux Python matrix; GUI smoke |
@@ -143,3 +143,22 @@ The Stage 11 branch must be based on the fetched `origin/main` that points to th
   runtime dependencies.
 - Real provider credentials, Windows ACL, malicious prompt corpus, complete
   command bypass corpus and real editors remain unavailable/not verified.
+
+## Unreal / Blender Audit
+
+- `unreal/level_audit.py` is a read-only Unreal Editor Python API script.
+  It audits loaded actors, lights, static mesh references, materials and
+  missing meshes. It does not alter scene content.
+- `blender/scene_audit.py` is a Blender background script (`-b scene.blend -P`)
+  that audits geometry, lights, materials, images and scene counts.
+- Existing synthetic fixtures are explicitly not real editor validation.
+- Official Blender 5.0 Python API and scripting/security manual pages were
+  checked. Official Epic Unreal Python API/editor scripting URLs were
+  checked, but Epic's documentation page returned JS-only/empty content
+  through the fetch tool; script entry remains based on the existing
+  Unreal Editor Python console/API surface.
+- `command -v UnrealEditor`, `UnrealEditor-Cmd`, and `blender` returned no
+  executable. No Unreal Editor or Blender runtime was available.
+- No claim of successful Unreal 5.8 or Blender 5.x runtime testing is made.
+- Real engine validation remains blocked until an editor executable and
+  trusted test project/scene are available.
