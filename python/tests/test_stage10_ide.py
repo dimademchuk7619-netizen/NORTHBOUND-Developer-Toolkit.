@@ -63,6 +63,7 @@ class IdeGuiSmokeCases(unittest.TestCase):
         self.assertTrue(hasattr(gui.professional_ide, "explorer"))
         self.assertTrue(hasattr(gui.professional_ide, "ai_chat"))
         self.assertTrue(hasattr(gui.professional_ide, "terminal"))
+        self.assertTrue(hasattr(gui.professional_ide, "git_diff_current"))
         root.destroy()
 
 

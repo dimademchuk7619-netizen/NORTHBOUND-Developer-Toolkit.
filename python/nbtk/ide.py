@@ -88,6 +88,7 @@ class ProfessionalIde:
         self.git.pack(fill=X)
         ttk.Button(left, text="Commit (confirm)", command=self.git_commit).pack(fill=X)
         ttk.Button(left, text="Push (confirm)", command=self.git_push).pack(fill=X)
+        ttk.Button(left, text="Diff Current File", command=self.git_diff_current).pack(fill=X)
 
         self.tabs = ttk.Notebook(center)
         self.tabs.pack(fill=BOTH, expand=True)
@@ -151,6 +152,11 @@ class ProfessionalIde:
         self._search_window = None
         self._global_window = None
         self._diff_window = None
+        self.root.bind_all("<Control-s>", lambda _e: self.save_current())
+        self.root.bind_all("<Control-f>", lambda _e: self.find_replace())
+        self.root.bind_all("<Control-h>", lambda _e: self.find_replace())
+        self.root.bind_all("<Control-p>", lambda _e: self.quick_open())
+        self.root.bind_all("<Control-Tab>", lambda _e: self._next_tab())
 
     def _new_tab(self, path=None):
         tab = ttk.Frame(self.tabs)
@@ -244,6 +250,7 @@ class ProfessionalIde:
         path = filedialog.askdirectory(title="Open NORTHBOUND project")
         if path:
             self.project.set(path)
+            self.load_workspace_settings()
             self.refresh_explorer()
             self.refresh_git()
 
@@ -432,6 +439,27 @@ class ProfessionalIde:
         except (OSError, subprocess.SubprocessError) as exc:
             messagebox.showerror("NORTHBOUND", str(exc))
 
+    def git_diff_current(self):
+        current = self._current()
+        project = Path(self.project.get())
+        if not current or not current["path"] or not project.is_dir():
+            return
+        try:
+            safe = self._safe_path(current["path"])
+            rel = safe.relative_to(project.resolve()).as_posix()
+            result = subprocess.run(["git", "-C", str(project), "diff", "HEAD", "--", rel],
+                                    capture_output=True, text=True, timeout=15, check=False)
+            if result.stderr:
+                raise OSError(result.stderr.strip())
+        except (OSError, PermissionError, ValueError) as exc:
+            messagebox.showerror("NORTHBOUND", str(exc))
+            return
+        win = __import__("tkinter").Toplevel(self.root)
+        win.title(f"Diff: {safe.name}")
+        diff = Text(win, wrap="none")
+        diff.pack(fill=BOTH, expand=True)
+        diff.insert(END, result.stdout or "No diff against HEAD")
+
     def run_terminal(self):
         command = self.terminal_command.get().strip()
         project = self.project.get()
@@ -571,6 +599,20 @@ class ProfessionalIde:
         settings = {"theme": self.theme.get(), "autosave": self.autosave.get()}
         path.write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")
         self.output.insert(END, f"Workspace settings saved to {path}\n")
+
+    def load_workspace_settings(self):
+        project = Path(self.project.get())
+        path = project / ".northbound" / "workspace-settings.json"
+        if not path.is_file():
+            return
+        try:
+            settings = json.loads(path.read_text(encoding="utf-8"))
+            if settings.get("theme") in ("dark", "light"):
+                self.theme.set(settings["theme"])
+            if isinstance(settings.get("autosave"), bool):
+                self.autosave.set(settings["autosave"])
+        except (OSError, json.JSONDecodeError, TypeError) as exc:
+            self.output.insert(END, f"Workspace settings error: {exc}\n")
 
     def _apply_theme(self):
         style = ttk.Style(self.root)
