@@ -16,3 +16,6 @@ The audit counts Unreal assets and maps and reports their combined size. It is r
 python -m northbound_toolkit.duplicates /path/to/project/Content
 ```
 Identifies byte-identical files using SHA-256. No files are deleted. Identical bytes do not necessarily imply interchangeable Unreal assets.
+
+## Development status
+The Stage 3 RC development archive passed 30 local Linux unit tests. That archive is not yet synchronized with this repository. The modules currently published here are earlier prototypes. Real Unreal Editor, Blender and Windows validation remains pending. No production-readiness guarantee is made.
