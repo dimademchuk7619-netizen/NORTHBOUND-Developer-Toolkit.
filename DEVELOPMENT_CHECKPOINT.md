@@ -15,7 +15,7 @@ Use this file to resume Stage 12 after closing Copilot or the current session.
 
 - `ba29f75` — public documentation and launch guidance
 - `f254c70` — reproducible demo and corrected CLI docs
-- current in-progress commit — GitHub Pages/community/recovery checkpoint
+- `81039f7` — GitHub Pages/community/recovery checkpoint
 
 ## Completed work
 
