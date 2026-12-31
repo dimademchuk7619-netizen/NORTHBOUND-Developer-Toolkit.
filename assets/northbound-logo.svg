@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" role="img" aria-labelledby="title desc">
+  <title id="title">NORTHBOUND logo</title><desc id="desc">Original NORTHBOUND compass and north arrow mark</desc>
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#39d0ff"/><stop offset="1" stop-color="#315efb"/></linearGradient></defs>
+  <circle cx="110" cy="110" r="96" fill="#08131d" stroke="#39d0ff" stroke-width="5"/>
+  <circle cx="110" cy="110" r="73" fill="none" stroke="#6a7890" stroke-width="2"/>
+  <path d="M110 22 137 105 110 92 83 105Z" fill="url(#g)"/>
+  <path d="M110 198 83 115 110 128 137 115Z" fill="#526478"/>
+  <path d="M22 110 105 83 92 110 105 137Z" fill="#526478"/>
+  <path d="M198 110 115 137 128 110 115 83Z" fill="#526478"/>
+  <circle cx="110" cy="110" r="10" fill="#fff"/>
+  <text x="110" y="168" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="20" font-weight="700">NORTHBOUND</text>
+</svg>

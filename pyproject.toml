@@ -1,15 +1,31 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "northbound-toolkit"
-version = "1.0.0rc1"
+version = "1.0.0rc2"
 description = "Read-only auditing and safe backup tools for Unreal Engine and Blender projects"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
-dependencies = []
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["tomli>=2; python_version<'3.11'"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+]
+keywords = ["unreal-engine", "blender", "audit", "backup", "assets", "dashboard"]
+
+[project.urls]
+Homepage = "https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit."
+Repository = "https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit."
+Issues = "https://github.com/dimademchuk7619-netizen/NORTHBOUND-Developer-Toolkit./issues"
 
 [project.scripts]
 nbtk = "nbtk.cli:main"

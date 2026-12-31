@@ -4,5 +4,6 @@ graft unreal
 graft blender
 graft docs
 graft scripts
+graft assets
 include *.md LICENSE
 global-exclude *.py[cod]

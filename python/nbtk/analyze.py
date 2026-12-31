@@ -72,9 +72,9 @@ def recommend(findings):
     return [{"code": code, "advice": ADVICE[code]} for code in codes]
 
 
-def analyze_file(path):
+def analyze_file(path, max_shadow_lights=4, max_material_slots=4):
     text = Path(path).read_text(encoding="utf-8-sig", errors="strict")
     # Accept raw editor or Blender logs that contain the report markers.
     if "NB_REPORT_BEGIN" in text:
         text = text.split("NB_REPORT_BEGIN", 1)[1].split("NB_REPORT_END", 1)[0]
-    return analyze(json.loads(text))
+    return analyze(json.loads(text), max_shadow_lights, max_material_slots)

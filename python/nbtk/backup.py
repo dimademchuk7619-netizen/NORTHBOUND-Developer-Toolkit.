@@ -113,12 +113,24 @@ def load_manifest(root):
         if not (isinstance(entry, dict) and isinstance(entry.get("sha256"), str)
                 and type(entry.get("size")) is int):
             raise ValueError("Invalid manifest entry")
-        safe_parts(entry.get("path"))
+        if not isinstance(entry.get("path"), str) or not isinstance(entry.get("sha256"), str):
+            raise ValueError("Invalid manifest entry")
+        if len(entry["sha256"]) != 64 or any(c not in "0123456789abcdefABCDEF" for c in entry["sha256"]):
+            raise ValueError("Invalid SHA-256 in manifest")
+        entry["sha256"] = entry["sha256"].lower()
+        if entry["size"] < 0:
+            raise ValueError("Invalid manifest size")
+        safe_parts(entry["path"])
         if entry["path"].casefold() in seen:
             raise ValueError("Duplicate manifest path: " + entry["path"])
         seen.add(entry["path"].casefold())
     for name in directories:
+        if not isinstance(name, str):
+            raise ValueError("Invalid manifest directory")
         safe_parts(name)
+        if name.casefold() in seen:
+            raise ValueError("Duplicate manifest directory: " + name)
+        seen.add(name.casefold())
     return manifest
 
 

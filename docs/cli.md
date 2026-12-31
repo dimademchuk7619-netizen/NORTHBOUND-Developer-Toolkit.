@@ -1,25 +1,48 @@
 # CLI reference
 
-`nbtk [--copy] <command>`. `--copy` goes before the command. Output is JSON on stdout.
-Exit codes: 0 success, 1 error, 2 invalid usage or failed `verify`, 130 interrupted.
+`nbtk [global options] <command> [command options]`
+
+Global options:
+
+- `--version`: print version.
+- `--copy`: copy JSON result or error to clipboard where supported.
+- `--config PATH`: load `[nbtk]` TOML configuration.
+- `--log-file PATH`: write JSON Lines structured events.
+
+Output is JSON on stdout. Exit codes: 0 success, 1 error, 2 failed verify, 130 interrupted.
 
 | Command | Purpose |
 |---|---|
-| `health ROOT` | Score, findings and recommendations for one `.uproject` folder |
-| `audit ROOT` | Asset count and size |
-| `duplicates ROOT` | Byte-identical files (nothing is deleted) |
-| `textures ROOT [--budget-mb 512] [--max-size 4096]` | PNG, JPEG, TGA estimate (RGBA8 with mips, before engine compression) |
-| `analyze REPORT` | Level or scene report (JSON or a log with NB_REPORT markers) |
+| `health ROOT` | Project health score, findings and recommendations |
+| `audit ROOT` | Read-only asset count and byte size |
+| `inventory ROOT` | Asset categories, extensions and byte totals |
+| `duplicates ROOT` | Byte-identical files; nothing is deleted |
+| `textures ROOT [--budget-mb N] [--max-size N]` | PNG/JPEG/TGA estimated budget |
+| `analyze REPORT` | Unreal level or Blender scene report |
 | `compare BEFORE AFTER` | Numeric changes, added and removed entries |
-| `dashboard REPORT -o FILE` | Offline HTML page; never overwrites |
-| `backup SOURCE DEST` | Copy with SHA-256 manifest; DEST must not exist |
-| `verify BACKUP` | Report missing, corrupted, linked or unlisted files |
-| `restore BACKUP DEST` | Verify, then restore into a new DEST |
+| `dashboard REPORT -o FILE` | Standalone offline HTML; never overwrites |
+| `export REPORT --format json\|csv -o FILE` | JSON or flattened CSV export |
+| `backup SOURCE DEST` | Atomic staged backup with SHA-256 manifest |
+| `verify BACKUP` | Missing, corrupted, linked or unlisted files |
+| `restore BACKUP DEST` | Verify and restore into a new destination |
+
+## TOML configuration
+
+```toml
+[nbtk]
+budget_mb = 512
+max_texture_size = 4096
+max_shadow_lights = 4
+max_material_slots = 4
+log_file = "northbound.jsonl"
+```
+
+Use `nbtk --config northbound.toml health /path/to/Project`. CLI options take precedence.
 
 ## Backup notes
-- Close the editor first. A file that changes while being copied aborts the backup.
-- Work is staged in `.NAME.partial-*` next to the destination. It is removed on errors and Ctrl+C.
-  After a power loss or a killed process, delete the leftover folder yourself.
+
+- Close the editor first. A file changing during copy aborts backup.
+- Work is staged in `.NAME.partial-*` next to destination and removed on errors/Ctrl+C.
 - Links, special files and names that cannot be restored on Windows are rejected.
-- SHA-256 detects corruption. It does not prove who created a backup, so restore only trusted ones.
-- The existence check and final rename are not one atomic step; do not run two jobs on one DEST.
+- SHA-256 detects corruption; it does not prove authorship.
+- Restore only trusted backups.
